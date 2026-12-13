@@ -1,4 +1,15 @@
 import { env } from '../config/env';
+import { notifyAuthChanged } from '../utils/authEvents';
+import type { ApiResponse } from '../types/common.types';
+
+export interface PageResult<T> {
+  items: T[];
+  totalItems: number;
+  page: number;
+  size: number;
+  totalPages: number;
+  pagination: NonNullable<ApiResponse<T[]>['pagination']>;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -37,14 +48,36 @@ class FetchClient {
     return url.toString();
   }
 
+  private async readData<T>(response: Response): Promise<T> {
+    if (response.status === 204) return undefined as T;
+    const rawBody = await response.text();
+    if (!rawBody) return undefined as T;
+    const result = JSON.parse(rawBody) as ApiResponse<unknown>;
+    if (result && typeof result === 'object' && 'data' in result) {
+      if (result.pagination) {
+        return {
+          items: result.data,
+          totalItems: result.pagination.totalItems,
+          page: result.pagination.page,
+          size: result.pagination.limit,
+          totalPages: result.pagination.totalPages,
+          pagination: result.pagination,
+        } as T;
+      }
+      return result.data as T;
+    }
+    return result as T;
+  }
+
   async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const { params, headers, ...rest } = options;
     const url = this.buildUrl(path, params);
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    const isFormData = typeof FormData !== 'undefined' && rest.body instanceof FormData;
 
     const requestHeaders: Record<string, string> = {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       Accept: 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(headers as Record<string, string>),
@@ -69,9 +102,15 @@ class FetchClient {
           }
           const retryResponse = await fetch(url, { ...config, headers: requestHeaders });
           if (!retryResponse.ok) {
-            throw new Error(`HTTP Error ${retryResponse.status}`);
+            const retryData = await retryResponse.json().catch(() => ({ message: retryResponse.statusText }));
+            throw new ApiError(
+              retryData?.message || `HTTP error ${retryResponse.status}`,
+              retryResponse.status,
+              retryData?.code,
+              retryData
+            );
           }
-          return await retryResponse.json();
+          return this.readData<T>(retryResponse);
         }
       }
 
@@ -82,14 +121,14 @@ class FetchClient {
         throw new ApiError(message, response.status, code, errorData);
       }
 
-      return await response.json();
+      return this.readData<T>(response);
     } catch (error) {
       console.warn(`[fetchClient] API request failed to ${url}:`, error);
       throw error;
     }
   }
 
-  private async refreshToken(): Promise<boolean> {
+  async refreshToken(): Promise<boolean> {
     try {
       const res = await fetch(`${this.baseUrl}/auth/refresh-token`, {
         method: 'POST',
@@ -99,6 +138,7 @@ class FetchClient {
         const data = await res.json();
         if (data?.data?.accessToken) {
           localStorage.setItem('accessToken', data.data.accessToken);
+          notifyAuthChanged();
           return true;
         }
       }
@@ -106,19 +146,45 @@ class FetchClient {
       // Ignore refresh error
     }
     localStorage.removeItem('accessToken');
+    notifyAuthChanged();
     return false;
   }
 
-  get<T>(path: string, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
-    return this.request<T>(path, { method: 'GET', params });
+  get<T>(
+    path: string,
+    params?: Record<string, string | number | boolean | undefined>,
+    init?: { signal?: AbortSignal }
+  ): Promise<T> {
+    return this.request<T>(path, { method: 'GET', params, signal: init?.signal });
   }
 
-  post<T>(path: string, body?: unknown, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
+  post<T>(
+    path: string,
+    body?: unknown,
+    params?: Record<string, string | number | boolean | undefined>,
+    init?: { signal?: AbortSignal }
+  ): Promise<T> {
     return this.request<T>(path, {
       method: 'POST',
       body: body ? JSON.stringify(body) : undefined,
       params,
+      signal: init?.signal,
     });
+  }
+
+  patch<T>(path: string, body?: unknown): Promise<T> {
+    return this.request<T>(path, {
+      method: 'PATCH',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  delete<T>(path: string): Promise<T> {
+    return this.request<T>(path, { method: 'DELETE' });
+  }
+
+  upload<T>(path: string, formData: FormData): Promise<T> {
+    return this.request<T>(path, { method: 'POST', body: formData });
   }
 }
 

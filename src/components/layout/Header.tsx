@@ -19,6 +19,7 @@ import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { useAuthModal } from "../../modules/auth/context/AuthModalContext";
 import { authService } from "../../modules/auth/services/authService";
+import { subscribeAuthChanged } from "../../utils/authEvents";
 import { MobileDrawer } from "./MobileDrawer";
 import { ROUTES } from "../../config/routes.config";
 
@@ -66,8 +67,10 @@ export const Header: React.FC = () => {
       }
     };
     checkState();
-    window.addEventListener("storage", checkState);
-    return () => window.removeEventListener("storage", checkState);
+    const unsubscribe = subscribeAuthChanged(checkState);
+    return () => {
+      unsubscribe();
+    };
   }, [location.pathname]);
 
   // 2. Đóng dropdowns khi click ra ngoài

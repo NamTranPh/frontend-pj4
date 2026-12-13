@@ -1,23 +1,23 @@
 import React from 'react';
+import { GenreDto } from '../types/movie.types';
 
 interface MovieFilterBarProps {
-  selectedGenre: string;
-  onSelectGenre: (genre: string) => void;
+  genres: GenreDto[];
+  selectedGenreId: string;
+  onSelectGenreId: (genreId: string) => void;
   selectedType: string;
   onSelectType: (type: string) => void;
 }
 
-const GENRES = ['Tất Cả', 'Hành Động', 'Cyberpunk', 'Anime', 'Viễn Tưởng', 'Kỳ Ảo', 'Lãng Mạn', 'Bắn Súng'];
-
 export const MovieFilterBar: React.FC<MovieFilterBarProps> = ({
-  selectedGenre,
-  onSelectGenre,
+  genres,
+  selectedGenreId,
+  onSelectGenreId,
   selectedType,
   onSelectType,
 }) => {
   return (
     <div className="space-y-4 pb-4">
-
       {/* Tab Loại Phim (Tất Cả, Phim Lẻ, Phim Bộ) */}
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#162038] pb-3 overflow-x-auto scrollbar-none">
         {[
@@ -41,22 +41,22 @@ export const MovieFilterBar: React.FC<MovieFilterBarProps> = ({
         ))}
       </div>
 
-      {/* Tag Pills Thể Loại chuẩn Cyberpunk */}
+      {/* Tag Pills Thể Loại lấy động từ API */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {GENRES.map((genre) => {
-          const isActive = selectedGenre === genre;
+        {[{ id: '', name: 'Tất Cả' }, ...genres].map((genre) => {
+          const isActive = selectedGenreId === genre.id;
           return (
             <button
-              key={genre}
+              key={genre.id || 'all'}
               type="button"
-              onClick={() => onSelectGenre(genre)}
+              onClick={() => onSelectGenreId(genre.id)}
               className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-95 flex items-center justify-center ${
                 isActive
                   ? 'bg-blue-50 dark:bg-[#00F0FF]/15 text-[#00A6FF] dark:text-[#00F0FF] border border-[#00A6FF] dark:border-[#00F0FF] shadow-xs dark:shadow-[0_0_10px_rgba(0,240,255,0.3)]'
                   : 'bg-white dark:bg-[#0d1224] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#162038] hover:border-[#00A6FF] dark:hover:border-[#00F0FF]/50 hover:text-slate-900 dark:hover:text-white shadow-xs'
               }`}
             >
-              {genre}
+              {genre.name}
             </button>
           );
         })}

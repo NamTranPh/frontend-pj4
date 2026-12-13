@@ -1,5 +1,5 @@
 import { fetchClient, ApiError } from '../../../api/fetchClient';
-import { ApiResponse } from '../../../types/common.types';
+import { notifyAuthChanged } from '../../../utils/authEvents';
 import {
   AuthResponseData,
   ForgotPasswordRequest,
@@ -58,46 +58,49 @@ export const getFriendlyErrorMessage = (
 
 export const authService = {
   async login(payload: LoginRequest): Promise<AuthResponseData> {
-    const response = await fetchClient.post<ApiResponse<AuthResponseData>>('/auth/login', payload);
-    if (response?.data?.accessToken) {
-      localStorage.setItem('accessToken', response.data.accessToken);
+    const response = await fetchClient.post<AuthResponseData>('/auth/login', payload);
+    if (response?.accessToken) {
+      localStorage.setItem('accessToken', response.accessToken);
+      notifyAuthChanged();
     }
-    return response.data;
+    return response;
   },
 
   async register(payload: RegisterRequest): Promise<AuthResponseData> {
-    const response = await fetchClient.post<ApiResponse<AuthResponseData>>('/auth/register', payload);
-    return response?.data || { email: payload.email, name: payload.name, otpSent: true };
+    const response = await fetchClient.post<AuthResponseData>('/auth/register', payload);
+    return response || { email: payload.email, name: payload.name, otpSent: true };
   },
 
   async verifyRegistration(payload: VerifyRegistrationRequest): Promise<AuthResponseData> {
-    const response = await fetchClient.post<ApiResponse<AuthResponseData>>(
+    const response = await fetchClient.post<AuthResponseData>(
       '/auth/verify-registration',
       payload
     );
-    if (response?.data?.accessToken) {
-      localStorage.setItem('accessToken', response.data.accessToken);
+    if (response?.accessToken) {
+      localStorage.setItem('accessToken', response.accessToken);
+      notifyAuthChanged();
     }
-    return response.data;
+    return response;
   },
 
   async resendRegistrationOtp(email: string): Promise<boolean> {
-    await fetchClient.post<ApiResponse<unknown>>('/auth/resend-registration-otp', { email });
+    await fetchClient.post<void>('/auth/resend-registration-otp', { email });
     return true;
   },
 
   async forgotPassword(payload: ForgotPasswordRequest): Promise<boolean> {
-    await fetchClient.post<ApiResponse<unknown>>('/auth/forgot-password', payload);
+    await fetchClient.post<void>('/auth/forgot-password', payload);
     return true;
   },
 
   async resetPassword(payload: ResetPasswordRequest): Promise<boolean> {
-    await fetchClient.post<ApiResponse<unknown>>('/auth/reset-password', payload);
+    await fetchClient.post<void>('/auth/reset-password', payload);
     return true;
   },
 
   logout(): void {
     localStorage.removeItem('accessToken');
+    notifyAuthChanged();
     fetchClient.post('/auth/logout').catch(() => {});
   },
 };

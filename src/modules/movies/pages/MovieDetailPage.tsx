@@ -36,14 +36,10 @@ export const MovieDetailPage: React.FC = () => {
         const data = await movieService.getMovieBySlug(slug);
         setMovie(data);
 
-        // Nạp danh sách phim đề cử cùng thể loại
+        // Nạp danh sách phim đề cử cùng thể loại qua endpoint related
         if (data) {
-          const related = await movieService.getMovies({
-            genre: data.genres[0] || undefined,
-          });
-          setRelatedMovies(
-            related.movies.filter((m) => m.id !== data.id).slice(0, 6)
-          );
+          const related = await movieService.getRelatedMovies(slug, 6);
+          setRelatedMovies(related.filter((m) => m.id !== data.id).slice(0, 6));
         }
       } catch (err) {
         console.error('Error fetching movie detail:', err);

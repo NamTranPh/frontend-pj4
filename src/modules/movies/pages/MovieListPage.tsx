@@ -3,22 +3,32 @@ import { useSearchParams } from 'react-router-dom';
 import { MovieFilterBar } from '../components/MovieFilterBar';
 import { MovieCard } from '../components/MovieCard';
 import { movieService } from '../services/movieService';
-import { Movie } from '../types/movie.types';
+import { GenreDto, Movie } from '../types/movie.types';
 import { Film } from 'lucide-react';
 
 export const MovieListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialType = searchParams.get('type') || '';
   const initialSearch = searchParams.get('search') || '';
+  const initialGenreId = searchParams.get('genreId') || '';
 
   const [selectedType, setSelectedType] = useState<string>(initialType);
-  const [selectedGenre, setSelectedGenre] = useState<string>('Tất Cả');
+  const [selectedGenreId, setSelectedGenreId] = useState<string>(initialGenreId);
+  const [genres, setGenres] = useState<GenreDto[]>([]);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setSelectedType(searchParams.get('type') || '');
+    setSelectedGenreId(searchParams.get('genreId') || '');
   }, [searchParams]);
+
+  useEffect(() => {
+    movieService
+      .getGenres()
+      .then(setGenres)
+      .catch((err) => console.error('Error fetching genres:', err));
+  }, []);
 
   useEffect(() => {
     const fetchList = async () => {
@@ -26,27 +36,40 @@ export const MovieListPage: React.FC = () => {
       try {
         const res = await movieService.getMovies({
           type: selectedType || undefined,
-          genre: selectedGenre !== 'Tất Cả' ? selectedGenre : undefined,
+          genreId: selectedGenreId || undefined,
           search: initialSearch || undefined,
         });
         setMovies(res.movies);
       } catch (err) {
         console.error('Error fetching movie list:', err);
+        setMovies([]);
       } finally {
         setLoading(false);
       }
     };
     fetchList();
-  }, [selectedType, selectedGenre, initialSearch]);
+  }, [selectedType, selectedGenreId, initialSearch]);
+
+  const updateParams = (updates: Record<string, string>) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value) {
+        next.set(key, value);
+      } else {
+        next.delete(key);
+      }
+    });
+    setSearchParams(next);
+  };
 
   const handleSelectType = (type: string) => {
     setSelectedType(type);
-    if (type) {
-      searchParams.set('type', type);
-    } else {
-      searchParams.delete('type');
-    }
-    setSearchParams(searchParams);
+    updateParams({ type });
+  };
+
+  const handleSelectGenreId = (genreId: string) => {
+    setSelectedGenreId(genreId);
+    updateParams({ genreId });
   };
 
   return (
@@ -72,8 +95,9 @@ export const MovieListPage: React.FC = () => {
 
       {/* Bộ lọc HUD */}
       <MovieFilterBar
-        selectedGenre={selectedGenre}
-        onSelectGenre={setSelectedGenre}
+        genres={genres}
+        selectedGenreId={selectedGenreId}
+        onSelectGenreId={handleSelectGenreId}
         selectedType={selectedType}
         onSelectType={handleSelectType}
       />

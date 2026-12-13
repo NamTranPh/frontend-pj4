@@ -2,27 +2,28 @@ import React, { useEffect, useState } from 'react';
 import { HeroCinematicOpening } from '../components/HeroCinematicOpening';
 import { MovieSlider } from '../components/MovieSlider';
 import { movieService } from '../../movies/services/movieService';
-import { Movie } from '../../movies/types/movie.types';
+import { FeaturedMovies } from '../../movies/types/movie.types';
 import { Crown, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button';
 
 export const HomePage: React.FC = () => {
-  const [movies, setMovies] = useState<Movie[]>([]);
+  const [featured, setFeatured] = useState<FeaturedMovies | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMovies = async () => {
+    const fetchFeatured = async () => {
       try {
         const data = await movieService.getFeaturedMovies();
-        setMovies(data);
+        setFeatured(data);
       } catch (err) {
-        console.error('Failed to load movies for home:', err);
+        console.error('Failed to load featured movies for home:', err);
+        setFeatured({ hero: [], trending: [], topRated: [] });
       } finally {
         setLoading(false);
       }
     };
-    fetchMovies();
+    fetchFeatured();
   }, []);
 
   if (loading) {
@@ -36,25 +37,37 @@ export const HomePage: React.FC = () => {
     );
   }
 
-  const trendingMovies = movies.slice(0, 5);
-  const actionMovies = movies.filter((m) => m.genres.includes('Hành Động') || m.genres.includes('Cyberpunk'));
-  const animeMovies = movies.filter((m) => m.genres.includes('Anime'));
+  const hero = featured?.hero ?? [];
+  const trending = featured?.trending ?? [];
+  const topRated = featured?.topRated ?? [];
 
   return (
     <div className="space-y-8 bg-[#F4F7FB] dark:bg-[#070913] text-slate-900 dark:text-white transition-colors duration-300">
-      {/* 1. Màn khởi đầu Hero Animated Cards Opening (Chuẩn Ảnh 2) */}
-      <HeroCinematicOpening movies={movies} />
+      {/* 1. Hero Banner: 10 phim mới nhất */}
+      <HeroCinematicOpening movies={hero} />
 
-      {/* 2. Hàng Phim Thịnh Hành (Theo Ảnh 1 - Hero Slider Hàng Phim) */}
       <div className="max-w-7xl mx-auto">
-        <MovieSlider
-          title="HÃNG PHIM & NỘI DUNG NỔI BẬT"
-          subtitle="Top các tác phẩm có lượt phát streaming cao nhất trong tuần"
-          movies={trendingMovies}
-          badgeColor="cyan"
-        />
+        {/* 2. Phim mới cập nhật (cùng nguồn hero) */}
+        {hero.length > 0 && (
+          <MovieSlider
+            title="PHIM MỚI CẬP NHẬT"
+            subtitle="Những tác phẩm vừa lên sóng mới nhất tại CYBERFLIX"
+            movies={hero}
+            badgeColor="cyan"
+          />
+        )}
 
-        {/* 3. Banner Quảng Bá Gói VIP VietQR PayOS Cyberpunk */}
+        {/* 3. Phim thịnh hành: rating * ln(viewCount + 1) */}
+        {trending.length > 0 && (
+          <MovieSlider
+            title="PHIM THỊNH HÀNH"
+            subtitle="Top tác phẩm được đánh giá cao và có lượt xem nhiều nhất"
+            movies={trending}
+            badgeColor="magenta"
+          />
+        )}
+
+        {/* 4. Banner Quảng Bá Gói VIP VietQR PayOS Cyberpunk */}
         <div className="px-4 sm:px-6 lg:px-8 my-8">
           <div className="relative rounded-3xl p-6 sm:p-10 overflow-hidden bg-linear-to-r from-purple-100/80 via-white to-blue-50/80 dark:from-[#140b2b] dark:via-[#0d1224] dark:to-[#071d2b] border border-purple-200 dark:border-[#9D00FF]/40 shadow-xl dark:shadow-[0_0_35px_rgba(157,0,255,0.25)] flex flex-col md:flex-row items-center justify-between gap-6">
             {/* Background glowing effects */}
@@ -83,21 +96,15 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        {/* 4. Hàng Phim Hành Động & Viễn Tưởng */}
-        <MovieSlider
-          title="HÀNH ĐỘNG & CYBERPUNK CHẤT LƯỢNG CAO"
-          subtitle="Những pha rượt đuổi mãn nhãn và kỹ xảo tương lai"
-          movies={actionMovies.length > 0 ? actionMovies : movies}
-          badgeColor="magenta"
-        />
-
-        {/* 5. Hàng Phim Anime Chiếu Rạp */}
-        <MovieSlider
-          title="ANIME CHIẾU RẠP & SIÊU PHẨM NHẬT BẢN"
-          subtitle="Thế giới đồ họa đỉnh cao và cốt truyện xúc động"
-          movies={animeMovies.length > 0 ? animeMovies : movies}
-          badgeColor="yellow"
-        />
+        {/* 5. Phim đánh giá cao nhất */}
+        {topRated.length > 0 && (
+          <MovieSlider
+            title="ĐÁNH GIÁ CAO NHẤT"
+            subtitle="Những bộ phim nhận điểm số cao nhất từ cộng đồng người xem"
+            movies={topRated}
+            badgeColor="yellow"
+          />
+        )}
       </div>
     </div>
   );

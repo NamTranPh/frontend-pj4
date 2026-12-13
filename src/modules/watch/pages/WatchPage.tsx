@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Heart,
@@ -24,6 +24,9 @@ import { VideoPlayer } from '../components/VideoPlayer';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { useAuthModal } from '../../auth/context/AuthModalContext';
+import { showToast as alertToast } from '../../../utils/alert';
+import { subscribeAuthChanged } from '../../../utils/authEvents';
+import { usePlaybackSession, PlaybackFatalKind } from '../hooks/usePlaybackSession';
 
 export const WatchPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -37,6 +40,40 @@ export const WatchPage: React.FC = () => {
   const [commentText, setCommentText] = useState<string>('');
   const [episodeGroup, setEpisodeGroup] = useState<number>(0);
   const { openLogin } = useAuthModal();
+  const navigate = useNavigate();
+
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    typeof window !== 'undefined' && !!localStorage.getItem('accessToken')
+  );
+  useEffect(() =>
+    subscribeAuthChanged(() => {
+      setIsAuthenticated(!!localStorage.getItem('accessToken'));
+    }), []);
+
+  const handlePlaybackFatal = (kind: PlaybackFatalKind) => {
+    if (kind === 'membership') {
+      navigate('/vip');
+    } else if (kind === 'auth') {
+      openLogin();
+    }
+  };
+
+  // Phiên phát: gọi /play lấy luồng + token, tự gia hạn token mỗi 180s.
+  const session = usePlaybackSession({
+    movieSlug: movie?.slug,
+    episodeNumber: movie?.movieType === 'SERIES' ? currentEpisode : null,
+    isAuthenticated,
+    onFatal: handlePlaybackFatal,
+  });
+
+  // Trang xem phim bắt buộc đăng nhập (backend yêu cầu cho mọi /play).
+  useEffect(() => {
+    if (movie && !isAuthenticated) openLogin();
+  }, [movie, isAuthenticated]);
+
+  useEffect(() => {
+    if (session.error) alertToast.error(session.error);
+  }, [session.error]);
 
   const [comments, setComments] = useState<Array<{ name: string; time: string; text: string; isVip?: boolean }>>([
     {
@@ -189,7 +226,9 @@ export const WatchPage: React.FC = () => {
       {/* 1. KHUNG TRÌNH PHÁT VIDEO CHUẨN VIDSTACK CYBERPUNK */}
       <VideoPlayer
         title={`${movie.title} - ${isSeries ? `Tập ${currentEpisode}` : 'Bản Đầy Đủ'}`}
-        src={movie.videoUrl}
+        src={session.playbackUrl ?? undefined}
+        tokenRef={session.tokenRef}
+        tokenVersion={session.tokenVersion}
         poster={movie.backdropUrl || movie.posterUrl}
         isCinemaMode={isCinemaMode}
         onEnded={() => {

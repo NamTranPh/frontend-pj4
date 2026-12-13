@@ -32,3 +32,8 @@ dist-ssr
 .claude/
 agent/
 skills-lock.json
+/plan
+
+CLAUDE.md
+AGENTS_HISTORY.md
+AGENTS.md

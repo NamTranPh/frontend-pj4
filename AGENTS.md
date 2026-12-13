@@ -6,7 +6,7 @@
 2. [Kiến trúc thư mục Module-based](#2-kiến-trúc-thư-mục-module-based)
 3. [Quy chuẩn React 19](#3-quy-chuẩn-react-19)
 4. [Quy chuẩn Tailwind CSS v4](#4-quy-chuẩn-tailwind-css-v4)
-5. [Thiết kế UI/UX & Hệ màu Dark Slate Cinema](#5-thiết-kế-uiux--hệ-màu-dark-slate-cinema)
+5. [Thiết kế UI/UX & Hệ màu Cyberpunk GenZ Cinema](#5-thiết-kế-uiux--hệ-màu-cyberpunk-genz-cinema)
 6. [Bố cục & Trải nghiệm Trang Xem Phim (Watch Page Layout)](#6-bố-cục--trải-nghiệm-trang-xem-phim-watch-page-layout)
 7. [Trình phát Video Hiện đại (Vidstack Player & HLS Streaming)](#7-trình-phát-video-hiện-đại-vidstack-player--hls-streaming)
 8. [Quản lý Lịch sử xem & Tiếp tục xem (Continue Watching)](#8-quản-lý-lịch-sử-xem--tiếp-tục-xem-continue-watching)
@@ -28,6 +28,7 @@
 24. [Checklist Tự kiểm tra trước khi hoàn thành](#24-checklist-tự-kiểm-tra-trước-khi-hoàn-thành)
 25. [Quy chuẩn Thiết kế Đáp ứng (Responsive Design & 4 Breakpoints)](#25-quy-chuẩn-thiết-kế-đáp-ứng-responsive-design--4-breakpoints)
 26. [Quy chuẩn áp dụng UI/UX Agent Skills (`impeccable` & `design-taste-frontend`)](#26-quy-chuẩn-áp-dụng-UI/UX-agent-skill)
+27. [Quy tắc Tài liệu Lịch sử & Plan theo dõi tiến độ](#27-quy-tắc-tài-liệu-lịch-sử--plan-theo-dõi-tiến-độ)
 
 ---
 
@@ -157,37 +158,60 @@ src/
      --font-sans:
        "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
        Roboto, sans-serif;
-     --color-brand-cyan: #06b6d4; /* Màu xanh Cyan công nghệ */
-     --color-brand-red: #e50914; /* Màu đỏ rạp chiếu phim */
-     --color-surface-bg: #0b0f19; /* Nền tối sâu dịu mắt */
-     --color-surface-card: #1e293b; /* Slate 800 */
+
+     /* Bảng màu Cyberpunk GenZ */
+     --color-cyber-bg: #070913;
+     --color-neon-cyan: #00f0ff;
+     --color-neon-blue: #00a6ff;
+     --color-ultra-violet: #9d00ff;
+     --color-vibrant-magenta: #e100ff;
+     --color-cyber-yellow: #ffee00;
+
+     /* Bề mặt & Khung chứa */
+     --color-surface-bg: #070913;
+     --color-surface-card: #0d1224;
+     --color-surface-card-hover: #141c38;
+     --color-surface-border: #162038;
+     --color-surface-glow: rgba(0, 240, 255, 0.35);
+
+     /* Điểm nhấn & Tương tác */
+     --color-brand-primary: #00f0ff;
+     --color-brand-secondary: #00a6ff;
+     --color-brand-accent: #9d00ff;
+     --color-brand-hot: #e100ff;
+     --color-brand-gold: #ffee00;
    }
    ```
+
+   > Bảng màu đầy đủ, token ngữ nghĩa và quy chuẩn nút/trạng thái xem tại [`COLOR_PALETTE.md`](COLOR_PALETTE.md). `src/index.css` là nguồn chuẩn duy nhất.
 
 3. **Không dùng CSS inline:** Trừ các trường hợp giá trị động bất khả kháng (như phần trăm thanh tiến trình video `style={{ width: `${progress}%` }}`).
 
 ---
 
-## 5. Thiết kế UI/UX & Hệ màu Dark Slate Cinema
+## 5. Thiết kế UI/UX & Hệ màu Cyberpunk GenZ Cinema
 
 Tuân thủ nguyên tắc: **Giao diện hài hòa, thân thiện, dễ nhìn, không quá tối và không quá sáng**.
 
-### 5.1. Bảng màu chuẩn (Movie Client Palette)
+### 5.1. Bảng màu chuẩn (Movie Client Palette - Đồng bộ theo COLOR_PALETTE.md)
 
-- **Nền chính (Background):** `bg-[#0b0f19]` hoặc `bg-slate-900` (#0f172a).
+- **Nền chính (Background):** `bg-[#070913]` (`--color-cyber-bg` / `--color-surface-bg`).
   - ❌ **Tránh:** Màu đen tuyệt đối `#000000` (làm mất chiều sâu khối, gây mỏi mắt khi xem phim ban đêm).
   - ❌ **Tránh:** Nền trắng sáng `#ffffff` (gây chói lóa mắt).
-- **Thẻ phim & Panel (Surface Cards):** `bg-slate-800/80` hoặc `bg-slate-850` kết hợp viền mờ `border border-white/10` hoặc `border-slate-700/50`.
+- **Thẻ phim & Panel (Surface Cards):** `bg-[#0d1224]` (`--color-surface-card`) hoặc `bg-[#141c38]` khi hover, viền mờ `border-[#162038]` (`--color-surface-border`).
 - **Màu chữ chuẩn hóa (Cinema Typography Colors):**
   - **Chữ tiêu đề phim / Khối chính:** `text-slate-100` (#f1f5f9) - trắng sáng dịu, rõ nét, nổi bật trên nền rạp tối.
   - **Chữ nội dung mô tả phim / Đánh giá (Body Text):** `text-slate-300` (#cbd5e1) - độ sáng cân bằng, dễ đọc lâu không mỏi mắt.
   - **Chữ thông số phụ / Metadata (Năm, Quốc gia, Thời lượng):** `text-slate-400` (#94a3b8).
   - **Chữ ghi chú / Disabled / Subtitle mờ:** `text-slate-500` (#64748b) / `text-slate-600`.
-- **Màu điểm nhấn (Movie Accent):**
-  - Xem ngay / Nút chính: `bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold` hoặc `bg-rose-600 hover:bg-rose-500 text-white`.
-  - Huy hiệu VIP / 4K Ultra HD: `bg-amber-400 text-slate-950 font-bold`.
-  - Thành công / Đang phát: `emerald-400`.
-  - Lỗi / Hủy: `rose-500`.
+- **Màu điểm nhấn Cyberpunk (Neon Accents):**
+  - Xem ngay / Nút chính: `bg-[#00F0FF] hover:bg-[#00A6FF] text-[#070913] font-bold` (`--color-brand-primary`).
+  - Huy hiệu VIP / Doanh thu: `bg-[#9D00FF] text-white font-bold` (`--color-brand-accent`).
+  - Huy hiệu Hot / Thịnh hành / Yêu thích: `bg-[#E100FF] text-white font-bold` (`--color-brand-hot`).
+  - Huy hiệu 4K Ultra HD / Điểm sao: `bg-[#FFEE00] text-[#070913] font-bold` (`--color-brand-gold`).
+  - Thành công / Đang phát: `emerald-400` (#10b981).
+  - Lỗi / Hủy: `rose-500` (#f43f5e).
+  - Viền phát sáng / Focus: `--color-surface-glow` (`rgba(0, 240, 255, 0.35)`) qua các class `shadow-glow-cyan`, `shadow-glow-magenta`, `shadow-glow-violet`.
 
 ### 5.2. Hiệu ứng & Tương tác
 
@@ -554,7 +578,7 @@ export const showConfirmDialog = async ({
 Trước khi hoàn thành bất kỳ chức năng nào, phải xác nhận:
 
 - [ ] Đã kiểm tra component dùng chung trong `components/ui/` trước khi viết mới chưa?
-- [ ] Giao diện có đạt chuẩn màu Slate / Charcoal dịu mắt, thân thiện, không quá tối/sáng?
+- [ ] Giao diện có đạt chuẩn hệ màu Cyberpunk GenZ (theo `COLOR_PALETTE.md`) dịu mắt, thân thiện, không quá tối/sáng?
 - [ ] Khung Player có hỗ trợ đầy đủ phím tắt, đổi chất lượng, và lưu tiến độ xem không?
 - [ ] Có gọi API thông qua `fetchClient` (tuyệt đối không dùng `axios`) không?
 - [ ] Các thông báo và hộp thoại xác nhận đã sử dụng SweetAlert2 wrapper (`src/utils/alert.ts`) chưa?
@@ -562,6 +586,9 @@ Trước khi hoàn thành bất kỳ chức năng nào, phải xác nhận:
 - [ ] Các request mạng và Player đã có `AbortController` và hàm dọn dẹp (cleanup) khi unmount chưa?
 - [ ] Đã kiểm tra hiển thị responsive trên 4 nhóm thiết bị (Mobile, Tablet, Laptop, PC)?
 - [ ] Không có cảnh báo linter (`oxlint` hoặc `tsc -b`) và không còn kiểu `any`?
+- [ ] Đã thêm entry mới vào `AGENTS_HISTORY.md` cho thay đổi vừa thực hiện chưa?
+- [ ] Đã tạo/cập nhật file `plan/plan_<tên_feature>_<ngày>_<tháng>_<năm>.md` theo `plan/PLAN_TEMPLATE.md` chưa?
+- [ ] Nếu thay đổi màu/token, đã đồng bộ `COLOR_PALETTE.md` và `src/index.css` chưa?
 
 ---
 
@@ -590,6 +617,54 @@ Trang Web Xem Phim bắt buộc phải tối ưu trải nghiệm thị giác và
    - Mọi nút bấm tương tác trên Player (Play/Pause, Skip 10s, Bật âm thanh, Nút chọn tập phim) trên thiết bị di động phải có diện tích chạm tối thiểu **36x36px** (khuyến nghị 40x40px) để ngón tay dễ dàng thao tác mà không bị bấm nhầm.
 
 ---
+
 ## 26. Quy chuẩn áp dụng UI/UX Agent Skills (`impeccable` & `design-taste-frontend`)
+
 - Khi dựng mới hoặc nâng cấp giao diện Client, bắt buộc áp dụng tư duy bố cục, phân cấp thị giác (visual hierarchy), spacing và micro-interactions từ `.agents/skills/design-taste-frontend/SKILL.md` và `.agents/skills/impeccable/SKILL.md`.
 - **Nguyên tắc bất di bất dịch:** Tuyệt đối tuân thủ bảng màu Cyberpunk GenZ, `sweetalert2`, `fetchClient.ts` (cấm Axios) và 4 breakpoints đã quy định ở trên; không ghi đè bằng màu sắc hay thư viện mặc định của skill.
+
+---
+
+## 27. Quy tắc Tài liệu Lịch sử & Plan theo dõi tiến độ
+
+Mọi thay đổi mã nguồn phải đi kèm tài liệu theo dõi để người sau đọc lại hiểu được **đã làm gì** và **đang làm tới đâu**. Áp dụng cùng cơ chế với backend-pj4.
+
+### 27.1. `AGENTS_HISTORY.md` — Nhật ký thay đổi
+
+- Ghi lại lịch sử thay đổi do AI/người thực hiện, **sắp xếp mới nhất → cũ nhất**.
+- Mỗi entry theo mẫu:
+
+  ```markdown
+  ### YYYY-MM-DD - vX.Y - Tiêu đề ngắn gọn
+
+  **Thực hiện:** 1-2 câu mô tả mục tiêu.
+
+  **File thay đổi:** N files (liệt kê hoặc tóm tắt).
+
+  #### Chi tiết thay đổi:
+
+  1. **Nhóm thay đổi 1:** mô tả + đường dẫn file.
+  2. **Nhóm thay đổi 2:** ...
+  ```
+
+- Nêu rõ lý do với thay đổi lớn (quyết định kiến trúc, đánh đổi).
+
+### 27.2. `plan/` — Kế hoạch triển khai & theo dõi tiến độ
+
+- Tên file: `plan_<ten_chuc_nang_ngan_gon>_<ngay>_<thang>_<nam>.md`
+  (ví dụ: `plan_movie_filter_06_12_2026.md`).
+- Nội dung theo template `plan/PLAN_TEMPLATE.md`.
+- Vòng đời trạng thái: `DRAFT → APPROVED → IN PROGRESS → COMPLETED`.
+- Trong lúc làm, tick dần checklist trong plan để phản ánh tiến độ thực tế.
+
+### 27.3. Khi nào bắt buộc tạo/cập nhật
+
+- Người dùng **chốt phương án** triển khai → tạo file plan mới từ template.
+- Đang triển khai → cập nhật checklist/trạng thái trong plan.
+- **Code xong** → bắt buộc:
+  - Thêm entry mới vào `AGENTS_HISTORY.md`.
+  - Đánh dấu plan tương ứng là `COMPLETED`.
+  - Cập nhật `COLOR_PALETTE.md` nếu có thay đổi màu/token.
+  - Cập nhật chính `AGENTS.md` nếu thay đổi cấu trúc thư mục, quy ước đặt tên hoặc design tokens.
+
+**Không được coi feature là hoàn thành nếu chưa cập nhật đầy đủ `AGENTS_HISTORY.md` và file `plan/` tương ứng.**
