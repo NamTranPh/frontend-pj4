@@ -39,6 +39,7 @@ export const VipPricingPage: React.FC = () => {
 
   const [plans, setPlans] = useState<MembershipPlanResult[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(true);
+  const [plansLoadFailed, setPlansLoadFailed] = useState(false);
   const [payingSlug, setPayingSlug] = useState<string | null>(null);
 
   const [order, setOrder] = useState<PaymentOrderResult | null>(null);
@@ -67,11 +68,13 @@ export const VipPricingPage: React.FC = () => {
       .getPlans()
       .then((data) => {
         if (!cancelled) {
+          setPlansLoadFailed(false);
           setPlans(data);
         }
       })
       .catch((error) => {
         if (!cancelled) {
+          setPlansLoadFailed(true);
           showToast.error(getFriendlyErrorMessage(error, 'Không tải được bảng giá VIP.'));
         }
       })
@@ -219,11 +222,18 @@ export const VipPricingPage: React.FC = () => {
         <div className="p-12 rounded-3xl bg-slate-50 dark:bg-white/5 border border-dashed border-slate-300 dark:border-white/10 text-center space-y-2">
           <Crown size={32} className="mx-auto text-slate-400" />
           <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-            Hiện chưa có gói VIP nào được mở bán
+            {plansLoadFailed ? 'Không tải được các gói VIP' : 'Hiện chưa có gói VIP nào được mở bán'}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Vui lòng quay lại sau để cập nhật các gói thành viên mới nhất.
+            {plansLoadFailed
+              ? 'Kiểm tra kết nối đến máy chủ rồi tải lại trang để thử lại.'
+              : 'Vui lòng quay lại sau để cập nhật các gói thành viên mới nhất.'}
           </p>
+          {plansLoadFailed && (
+            <Button variant="outline" onClick={() => window.location.reload()}>
+              Thử lại
+            </Button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">

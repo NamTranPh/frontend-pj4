@@ -241,9 +241,8 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
               </span>
             </div>
 
-            {/* Tiêu đề Phim Cực Lớn chuẩn Cyberpunk Typography */}
             <h1
-              key={activeMovie.title}
+              key={activeMovie.id}
               className="text-4xl xl:text-6xl font-black tracking-tight uppercase text-transparent bg-clip-text bg-linear-to-r from-white via-slate-100 to-[#00F0FF] leading-tight drop-shadow-[0_0_25px_rgba(0,240,255,0.35)] animate-in fade-in slide-in-from-bottom-5 duration-700"
             >
               {activeMovie.title}
@@ -362,7 +361,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                       <span className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-wider block font-bold">
                         #{index + 1} SPOTLIGHT
                       </span>
-                      <h4 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#00F0FF] transition-colors">
+                    <h4 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#00F0FF] transition-colors">
                         {movie.title}
                       </h4>
                       <div className="flex items-center gap-1.5 mt-0.5">
