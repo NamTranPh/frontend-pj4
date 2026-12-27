@@ -12,6 +12,7 @@ import {
 } from '@vidstack/react';
 import { defaultLayoutIcons, DefaultVideoLayout } from '@vidstack/react/player/layouts/default';
 import { Film } from 'lucide-react';
+import { Button } from '../../../components/ui/Button';
 
 /** Ghi/đọc token hiện tại vào mọi request HLS (playlist + segment) mà không đổi src. */
 function withToken(url: string, token: string): string {
@@ -32,6 +33,10 @@ export interface VideoPlayerProps {
   thumbnails?: string;
   isCinemaMode?: boolean;
   onEnded?: () => void;
+  onProgress?: (positionSeconds: number, durationSeconds: number, force?: boolean) => void;
+  initialPositionSeconds?: number;
+  error?: string | null;
+  onRetry?: () => void;
   className?: string;
 }
 
@@ -44,16 +49,33 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   thumbnails,
   isCinemaMode = false,
   onEnded,
+  onProgress,
+  initialPositionSeconds = 0,
+  error,
+  onRetry,
   className = '',
 }) => {
   const playerRef = useRef<MediaPlayerInstance | null>(null);
   const isHlsRef = useRef(false);
   const restoreTimeRef = useRef(0);
+  const initialSeekAppliedRef = useRef(false);
   const [currentSrc, setCurrentSrc] = useState(src);
+  const [playerFailed, setPlayerFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setCurrentSrc(src);
+    initialSeekAppliedRef.current = false;
+    setPlayerFailed(false);
+    setReady(false);
   }, [src]);
+
+  useEffect(() => {
+    if (!currentSrc || ready || playerFailed) return;
+    const timeout = window.setTimeout(() => setPlayerFailed(true), 25_000);
+    return () => window.clearTimeout(timeout);
+  }, [currentSrc, ready, playerFailed, reloadKey]);
 
   // Đường native-HLS (không có hls.js): token đổi thì phải đổi src và giữ nguyên vị trí phát.
   useEffect(() => {
@@ -74,10 +96,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           <Film size={36} className="animate-pulse" />
         </div>
         <div className="space-y-1.5 max-w-md">
-          <h3 className="text-lg font-black text-slate-100">Đang Kết Nối Luồng Phát HLS 4K</h3>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Luồng video mã hóa HLS Adaptive Bitrate được bảo mật qua Playback Token MinIO từ Backend Spring Boot.
-          </p>
+          <h3 className="text-lg font-black text-slate-100">{error ? 'Không thể tải phim' : 'Đang kết nối luồng phát'}</h3>
+          <p className="text-sm text-slate-400 leading-relaxed">{error || 'Vui lòng chờ trong khi chuẩn bị video.'}</p>
+          {error && onRetry && <Button type="button" variant="primary" onClick={onRetry}>Thử lại</Button>}
         </div>
       </div>
     );
@@ -103,11 +124,22 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   };
 
   const handleLoadedMetadata = () => {
+    if (!initialSeekAppliedRef.current && initialPositionSeconds > 0 && playerRef.current) {
+      playerRef.current.currentTime = initialPositionSeconds;
+      initialSeekAppliedRef.current = true;
+      return;
+    }
     const at = restoreTimeRef.current;
     if (at > 0 && playerRef.current) {
       playerRef.current.currentTime = at;
       restoreTimeRef.current = 0;
     }
+  };
+
+  const handleTimeUpdate = (force = false) => {
+    const player = playerRef.current;
+    if (!player || !Number.isFinite(player.currentTime) || !Number.isFinite(player.duration)) return;
+    onProgress?.(Math.floor(player.currentTime), Math.floor(player.duration), force);
   };
 
   return (
@@ -123,6 +155,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       } ${className}`}
     >
       <MediaPlayer
+        key={reloadKey}
         ref={playerRef}
         title={title}
         src={currentSrc}
@@ -136,7 +169,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         load="custom"
         onProviderChange={handleProviderChange}
         onLoadedMetadata={handleLoadedMetadata}
-        onEnded={onEnded}
+        onCanPlay={() => { setReady(true); setPlayerFailed(false); }}
+        onError={() => setPlayerFailed(true)}
+        onEnded={() => { handleTimeUpdate(true); onEnded?.(); }}
+        onPause={() => handleTimeUpdate(true)}
+        onTimeUpdate={() => handleTimeUpdate()}
         className="w-full h-full vds-video-layout"
       >
         <MediaProvider>
@@ -155,6 +192,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           thumbnails={thumbnails}
         />
       </MediaPlayer>
+      {playerFailed && (
+        <div role="alert" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#070913]/95 p-6 text-center text-slate-100">
+          <p className="font-semibold">Không thể phát video từ máy chủ.</p>
+          <p className="max-w-md text-sm text-slate-400">Vui lòng kiểm tra kết nối hoặc thử tải lại luồng phát.</p>
+          <Button type="button" variant="primary" onClick={() => { setPlayerFailed(false); setReady(false); setReloadKey((key) => key + 1); onRetry?.(); }}>Tải lại video</Button>
+        </div>
+      )}
     </div>
   );
 };

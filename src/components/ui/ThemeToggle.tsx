@@ -2,8 +2,9 @@
  * From Uiverse.io by RiccardoRapelli - https://uiverse.io/RiccardoRapelli/jolly-chicken-91
  * MIT License, Copyright (c) RiccardoRapelli (Riccardo Rapelli)
  */
-import React, { useEffect, useState, useId } from 'react';
+import React, { useId, useRef } from 'react';
 import styles from './ThemeToggle.module.css';
+import { toggleTheme, useTheme } from './themeState';
 
 interface ThemeToggleProps {
   className?: string;
@@ -11,37 +12,29 @@ interface ThemeToggleProps {
 
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
   const inputId = useId();
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('cyber_theme') as 'dark' | 'light';
-      if (savedTheme) return savedTheme;
-    }
-    return 'dark'; // Mặc định Dark Mode
-  });
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('light');
-    } else {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    }
-    localStorage.setItem('cyber_theme', theme);
-  }, [theme]);
-
-  const handleToggle = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
+  const theme = useTheme();
+  const originRef = useRef<{ x: number; y: number } | undefined>(undefined);
   const isDark = theme === 'dark';
 
   return (
     <label
+      data-theme-toggle
       htmlFor={inputId}
       className={`${styles.switch} ${className}`}
       title={isDark ? 'Chuyển sang Giao diện Sáng' : 'Chuyển sang Giao diện Tối'}
+      onPointerDown={(event) => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        event.preventDefault();
+        toggleTheme({ x: event.clientX, y: event.clientY });
+      }}
+      onClick={(event) => {
+        if (event.detail > 0) {
+          event.preventDefault();
+          return;
+        }
+        const bounds = event.currentTarget.getBoundingClientRect();
+        originRef.current = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+      }}
     >
       <input
         id={inputId}
@@ -50,7 +43,10 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
         aria-label="Chuyển đổi giao diện Sáng / Tối"
         aria-checked={isDark}
         checked={isDark}
-        onChange={handleToggle}
+        onChange={() => {
+          toggleTheme(originRef.current);
+          originRef.current = undefined;
+        }}
         className={styles.input}
       />
       <div className={styles.slider}>

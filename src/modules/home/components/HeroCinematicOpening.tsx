@@ -1,15 +1,26 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { Play, Star, ChevronLeft, ChevronRight, Info, Volume2, VolumeX, Pause } from 'lucide-react';
-import { Movie } from '../../movies/types/movie.types';
-import { Button } from '../../../components/ui/Button';
-import { Badge } from '../../../components/ui/Badge';
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { Link } from "react-router-dom";
+import {
+  Play,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Volume2,
+  VolumeX,
+  Pause,
+} from "lucide-react";
+import { Movie } from "../../movies/types/movie.types";
+import { Button } from "../../../components/ui/Button";
+import { Badge } from "../../../components/ui/Badge";
 
 interface HeroCinematicOpeningProps {
   movies: Movie[];
 }
 
-export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movies }) => {
+export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
+  movies,
+}) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -86,11 +97,11 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
   // 2. Phím tắt bàn phím mũi tên Trái / Phải
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') handleNext();
-      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === "ArrowRight") handleNext();
+      if (e.key === "ArrowLeft") handlePrev();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleNext, handlePrev]);
 
   // 3. Xử lý lăn chuột (Wheel debounced)
@@ -147,7 +158,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
     >
       {/* 1. Backdrop Background  */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        {/* Lớp Nền Dưới: Ảnh của phim trước đó giữ nguyên*/}
+        {/* Lớp Nền Dưới */}
         {prevIndex !== null && movies[prevIndex] && (
           <img
             src={movies[prevIndex].backdropUrl || movies[prevIndex].posterUrl}
@@ -156,17 +167,17 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
           />
         )}
 
-        {/* Lớp Nền Trên (Overlay): Phim mới mở bung ra theo hiệu ứng Mở Màn Hình TV / Cinema Aperture */}
+        {/* Lớp Nền Trên (Overlay): Phim mới mở bung ra theo hiệu ứng Cinema Aperture */}
         <img
           key={activeMovie.id}
           src={activeMovie.backdropUrl || activeMovie.posterUrl}
           alt={activeMovie.title}
           className={`absolute inset-0 w-full h-full object-cover object-center ${
-            prevIndex !== null ? 'animate-tv-reveal' : 'scale-102'
+            prevIndex !== null ? "animate-tv-reveal" : "scale-102"
           }`}
         />
 
-        {/* Lớp Video Trailer Chạy Nền Sau Khi Tải Xong */}
+        {/* Lớp Video Trailer Chạy Nền */}
         {activeMovie.videoUrl && (
           <video
             key={`trailer-${activeMovie.id}-${activeMovie.videoUrl}`}
@@ -179,7 +190,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
             preload="auto"
             onCanPlay={() => setIsVideoReady(true)}
             className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ${
-              isVideoReady ? 'opacity-100' : 'opacity-0'
+              isVideoReady ? "opacity-100" : "opacity-0"
             }`}
           />
         )}
@@ -189,7 +200,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
         <div className="absolute inset-0 bg-gradient-to-r from-[#070913] via-[#070913]/85 to-transparent lg:w-3/4 z-1" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-transparent via-[#070913]/30 to-[#070913] z-1" />
 
-        {/* Ambient Glow ánh sáng phản chiếu neon */}
+        {/* Ambient Glow ánh sáng phản chiếu */}
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#00F0FF]/10 rounded-full blur-[140px] pointer-events-none z-1" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#9D00FF]/10 rounded-full blur-[140px] pointer-events-none z-1" />
 
@@ -199,7 +210,6 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
 
       {/* 2. Nội dung Banner */}
       <div className="relative z-10 max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-between py-8 lg:py-12">
-        {/* Hàng trên: Spotlight Label & Nút Âm Thanh */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-[#00F0FF]/30">
             <span className="w-2 h-2 rounded-full bg-[#00F0FF] animate-ping" />
@@ -212,7 +222,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
             <button
               onClick={() => setIsMuted(!isMuted)}
               className="p-2.5 rounded-full bg-black/50 hover:bg-[#00F0FF]/20 text-slate-300 hover:text-[#00F0FF] border border-white/10 hover:border-[#00F0FF]/40 backdrop-blur-md transition-all cursor-pointer shadow-md"
-              title={isMuted ? 'Bật âm thanh' : 'Tắt tiếng'}
+              title={isMuted ? "Bật âm thanh" : "Tắt tiếng"}
             >
               {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
@@ -226,10 +236,12 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
             {/* Badges thông số */}
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="quality" className="backdrop-blur-xs font-black">
-                {activeMovie.quality === 'FOUR_K' ? '4K Ultra HD' : activeMovie.quality}
+                {activeMovie.quality === "FOUR_K"
+                  ? "4K Ultra HD"
+                  : activeMovie.quality}
               </Badge>
               <Badge variant="type">
-                {activeMovie.movieType === 'SINGLE' ? 'Phim Lẻ' : 'Phim Bộ'}
+                {activeMovie.movieType === "SINGLE" ? "Phim Lẻ" : "Phim Bộ"}
               </Badge>
               {activeMovie.isVip && (
                 <Badge variant="vip" className="font-black">
@@ -237,7 +249,8 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                 </Badge>
               )}
               <span className="text-xs text-[#FFEE00] font-black flex items-center gap-1 bg-black/50 px-2.5 py-1 rounded-md border border-[#FFEE00]/30 backdrop-blur-xs shadow-xs">
-                <Star size={13} className="fill-[#FFEE00]" /> {activeMovie.rating} / 10
+                <Star size={13} className="fill-[#FFEE00]" />{" "}
+                {activeMovie.rating} / 10
               </span>
             </div>
 
@@ -281,7 +294,11 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                 </Button>
               </Link>
               <Link to={`/movies/${activeMovie.slug}`}>
-                <Button size="lg" variant="secondary" leftIcon={<Info size={18} />}>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  leftIcon={<Info size={18} />}
+                >
                   Chi Tiết Phim
                 </Button>
               </Link>
@@ -302,26 +319,26 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                 let scale = 1;
                 let opacity = 0;
                 let zIndex = 0;
-                let pointerEvents: 'auto' | 'none' = 'none';
+                let pointerEvents: "auto" | "none" = "none";
 
                 if (isCurrent) {
                   translateX = 0;
                   scale = 1.04;
                   opacity = 1;
                   zIndex = 30;
-                  pointerEvents = 'auto';
+                  pointerEvents = "auto";
                 } else if (isNext) {
                   translateX = 125;
                   scale = 0.9;
                   opacity = 0.75;
                   zIndex = 20;
-                  pointerEvents = 'auto';
+                  pointerEvents = "auto";
                 } else if (isFarNext) {
                   translateX = 240;
                   scale = 0.78;
                   opacity = 0.45;
                   zIndex = 10;
-                  pointerEvents = 'auto';
+                  pointerEvents = "auto";
                 } else if (isPrev) {
                   translateX = -75;
                   scale = 0.85;
@@ -343,12 +360,12 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                       zIndex,
                       opacity,
                       pointerEvents,
-                      transition: 'all 550ms cubic-bezier(0.16, 1, 0.3, 1)',
+                      transition: "all 550ms cubic-bezier(0.16, 1, 0.3, 1)",
                     }}
                     className={`absolute top-0 left-0 w-44 h-68 rounded-2xl overflow-hidden cursor-pointer border shadow-2xl group ${
                       isCurrent
-                        ? 'border-[#00F0FF] shadow-[0_0_28px_rgba(0,240,255,0.5)] ring-2 ring-[#00F0FF]/50'
-                        : 'border-white/20 hover:border-[#00F0FF]/60 hover:opacity-90'
+                        ? "border-[#00F0FF] shadow-[0_0_28px_rgba(0,240,255,0.5)] ring-2 ring-[#00F0FF]/50"
+                        : "border-white/20 hover:border-[#00F0FF]/60 hover:opacity-90"
                     }`}
                   >
                     <img
@@ -361,14 +378,16 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                       <span className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-wider block font-bold">
                         #{index + 1} SPOTLIGHT
                       </span>
-                    <h4 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#00F0FF] transition-colors">
+                      <h4 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#00F0FF] transition-colors">
                         {movie.title}
                       </h4>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[10px] text-slate-300">★ {movie.rating}</span>
+                        <span className="text-[10px] text-slate-300">
+                          ★ {movie.rating}
+                        </span>
                         <span className="text-slate-400 text-[10px]">•</span>
                         <span className="text-[10px] text-[#FFEE00] font-bold">
-                          {movie.quality === 'FOUR_K' ? '4K' : movie.quality}
+                          {movie.quality === "FOUR_K" ? "4K" : movie.quality}
                         </span>
                       </div>
                     </div>
@@ -391,19 +410,28 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
           {/* Thông tin phim neo ở 1/3 phía chân màn hình (Thumb reach zone) */}
           <div className="space-y-2.5 max-w-xl">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <Badge variant="quality" className="backdrop-blur-xs font-black text-[10px] sm:text-xs">
-                {activeMovie.quality === 'FOUR_K' ? '4K Ultra HD' : activeMovie.quality}
+              <Badge
+                variant="quality"
+                className="backdrop-blur-xs font-black text-[10px] sm:text-xs"
+              >
+                {activeMovie.quality === "FOUR_K"
+                  ? "4K Ultra HD"
+                  : activeMovie.quality}
               </Badge>
               <Badge variant="type" className="text-[10px] sm:text-xs">
-                {activeMovie.movieType === 'SINGLE' ? 'Phim Lẻ' : 'Phim Bộ'}
+                {activeMovie.movieType === "SINGLE" ? "Phim Lẻ" : "Phim Bộ"}
               </Badge>
               {activeMovie.isVip && (
-                <Badge variant="vip" className="font-black text-[10px] sm:text-xs">
+                <Badge
+                  variant="vip"
+                  className="font-black text-[10px] sm:text-xs"
+                >
                   VIP
                 </Badge>
               )}
               <span className="text-[11px] sm:text-xs text-[#FFEE00] font-black flex items-center gap-1 bg-black/60 px-2 py-0.5 rounded-md border border-[#FFEE00]/30 backdrop-blur-xs">
-                <Star size={12} className="fill-[#FFEE00]" /> {activeMovie.rating}
+                <Star size={12} className="fill-[#FFEE00]" />{" "}
+                {activeMovie.rating}
               </span>
             </div>
 
@@ -423,7 +451,10 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
 
             {/* Cụm Nút CTA Xem Ngay & Chi Tiết (Diện tích chạm >= 44px) */}
             <div className="flex items-center gap-2.5 sm:gap-3 pt-1">
-              <Link to={`/watch/${activeMovie.slug}`} className="flex-1 sm:flex-initial">
+              <Link
+                to={`/watch/${activeMovie.slug}`}
+                className="flex-1 sm:flex-initial"
+              >
                 <Button
                   size="md"
                   variant="glow"
@@ -433,7 +464,10 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                   XEM NGAY
                 </Button>
               </Link>
-              <Link to={`/movies/${activeMovie.slug}`} className="flex-1 sm:flex-initial">
+              <Link
+                to={`/movies/${activeMovie.slug}`}
+                className="flex-1 sm:flex-initial"
+              >
                 <Button
                   size="md"
                   variant="secondary"
@@ -479,8 +513,8 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
                     onClick={() => handleSelectIndex(idx)}
                     className={`shrink-0 snap-start rounded-xl overflow-hidden transition-all duration-300 relative text-left cursor-pointer active:scale-95 ${
                       isCur
-                        ? 'w-20 sm:w-24 h-28 sm:h-34 border-2 border-[#00F0FF] shadow-[0_0_16px_rgba(0,240,255,0.6)] -translate-y-1'
-                        : 'w-16 sm:w-20 h-24 sm:h-28 border border-white/20 opacity-60 hover:opacity-100'
+                        ? "w-20 sm:w-24 h-28 sm:h-34 border-2 border-[#00F0FF] shadow-[0_0_16px_rgba(0,240,255,0.6)] -translate-y-1"
+                        : "w-16 sm:w-20 h-24 sm:h-28 border border-white/20 opacity-60 hover:opacity-100"
                     }`}
                   >
                     <img
@@ -529,8 +563,8 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({ movi
               aria-label={`Chuyển đến phim ${idx + 1}`}
               className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                 isCur
-                  ? 'w-8 bg-[#00F0FF] shadow-[0_0_12px_#00F0FF]'
-                  : 'w-2.5 bg-slate-600/70 hover:bg-slate-400'
+                  ? "w-8 bg-[#00F0FF] shadow-[0_0_12px_#00F0FF]"
+                  : "w-2.5 bg-slate-600/70 hover:bg-slate-400"
               }`}
             />
           );

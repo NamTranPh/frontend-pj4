@@ -35,6 +35,12 @@ export interface EpisodeDto {
   thumbnailUrl?: string;
 }
 
+export interface PublicEpisodeDto extends Omit<EpisodeDto, 'id'> {
+  id?: string;
+  status?: string;
+  airDate?: string;
+}
+
 /**
  * Khớp `MovieResult` của backend Spring Boot.
  *
@@ -112,6 +118,9 @@ export interface Movie {
   rating: number;
   viewsCount?: number;
   genres: string[];
+  genreIds: string[];
+  country?: string;
+  createdAt?: string;
   isVip?: boolean;
   director?: string;
   cast?: CastMember[];
@@ -162,6 +171,9 @@ export function mapMovie(dto: MovieDto): Movie {
     rating: dto.rating != null ? Number(dto.rating) : 0,
     viewsCount: dto.viewCount,
     genres: dto.genres?.map((genre) => genre.name) ?? [],
+    genreIds: dto.genres?.map((genre) => genre.id) ?? [],
+    country: dto.country,
+    createdAt: dto.createdAt,
     isVip: dto.isPremium ?? false,
     director: dto.director,
     cast: dto.movieActors?.map((actor) => ({

@@ -21,14 +21,15 @@ export const paymentService = {
     );
   },
 
-  async getMyOrders(page = 0, limit = 10): Promise<{
+  async getMyOrders(page = 1, limit = 10, signal?: AbortSignal): Promise<{
     orders: PaymentOrderResult[];
     total: number;
     totalPages: number;
   }> {
     const response = await fetchClient.get<PageResult<PaymentOrderResult>>(
       '/payments/my-orders',
-      { page, limit, sortBy: 'createdAt', sortDir: 'desc' }
+      { page, limit, sortBy: 'createdAt', sortDir: 'desc' },
+      { signal }
     );
     const orders = response.items ?? [];
     return {

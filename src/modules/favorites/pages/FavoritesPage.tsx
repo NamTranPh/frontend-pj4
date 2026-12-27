@@ -1,45 +1,48 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ArrowLeft, Trash2, Sparkles, Film } from 'lucide-react';
+import { favoriteService } from '../services/favoriteService';
 import { movieService } from '../../movies/services/movieService';
 import { Movie } from '../../movies/types/movie.types';
 import { MovieCard } from '../../movies/components/MovieCard';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Button } from '../../../components/ui/Button';
 import { showToast, showConfirmDialog } from '../../../utils/alert';
+import { ApiError } from '../../../api/fetchClient';
+import { useAuthModal } from '../../auth/context/AuthModalContext';
+import { subscribeAuthChanged } from '../../../utils/authEvents';
+import { invalidateFavoriteSlugs } from '../services/favoriteCache';
 
 export const FavoritesPage: React.FC = () => {
   const [favoriteMovies, setFavoriteMovies] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('accessToken'));
+  const { openLogin } = useAuthModal();
+  useEffect(() => subscribeAuthChanged(() => setIsAuthenticated(!!localStorage.getItem('accessToken'))), []);
 
   const loadFavorites = async () => {
+    if (!isAuthenticated) { setFavoriteMovies([]); setIsLoading(false); return; }
     setIsLoading(true);
     try {
-      const res = await movieService.getMovies();
-      const allMovies = res.movies || [];
-      const saved = localStorage.getItem('cyber_favorites');
-      if (saved) {
-        const ids: (string | number)[] = JSON.parse(saved);
-        const filtered = allMovies.filter((m: Movie) => ids.includes(m.id));
-        setFavoriteMovies(filtered);
-      } else {
-        setFavoriteMovies([]);
-      }
-    } catch {
+      const first = await favoriteService.list();
+      const favorites = [...first.items];
+      for (let page = 2; page <= (first.totalPages ?? 1); page += 1) favorites.push(...(await favoriteService.list(page)).items);
+      const movies = await Promise.all(favorites.map(async (favorite) => {
+        const detail = await movieService.getMovieBySlug(favorite.movieSlug);
+        return detail;
+      }));
+      setFavoriteMovies(movies.filter((movie): movie is Movie => movie !== null));
+      setLoadError(false);
+    } catch (error) {
       setFavoriteMovies([]);
+      setLoadError(error instanceof ApiError);
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    loadFavorites();
-
-    // Lắng nghe sự kiện storage nếu thay đổi ở tab khác
-    const handleStorageChange = () => loadFavorites();
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
+  useEffect(() => { void loadFavorites(); }, [isAuthenticated]);
 
   const handleClearAll = async () => {
     if (favoriteMovies.length === 0) return;
@@ -53,8 +56,14 @@ export const FavoritesPage: React.FC = () => {
     });
 
     if (res.isConfirmed) {
-      localStorage.removeItem('cyber_favorites');
-      setFavoriteMovies([]);
+      try {
+        await Promise.all(favoriteMovies.map((movie) => favoriteService.remove(movie.slug)));
+        setFavoriteMovies([]);
+        invalidateFavoriteSlugs();
+      } catch {
+        showToast.error('\u004b\u0068\u00f4\u006e\u0067 \u0074\u0068\u1ec3 x\u00f3a to\u00e0n b\u1ed9 danh s\u00e1ch. Vui l\u00f2ng th\u1eed l\u1ea1i.');
+        return;
+      }
       showToast.success('Đã xóa sạch danh sách phim yêu thích!');
     }
   };
@@ -114,6 +123,7 @@ export const FavoritesPage: React.FC = () => {
       </div>
 
       {/* Nội Dung: Danh Sách Hoặc Empty State */}
+      {!isAuthenticated ? <div className="rounded-2xl border border-slate-200 dark:border-[#162038] p-8 text-center space-y-3"><p className="text-slate-600 dark:text-slate-300">Đăng nhập để xem phim yêu thích.</p><Button variant="primary" onClick={openLogin}>Đăng nhập</Button></div> : <>
       {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -122,6 +132,11 @@ export const FavoritesPage: React.FC = () => {
               className="aspect-2/3 rounded-2xl bg-slate-200 dark:bg-slate-800/60 animate-pulse border border-slate-300 dark:border-slate-700/40"
             />
           ))}
+        </div>
+      ) : loadError ? (
+        <div role="alert" className="rounded-2xl border border-rose-300 dark:border-rose-500/40 p-8 text-center space-y-3">
+          <p className="text-rose-700 dark:text-rose-300">\u004b\u0068\u00f4\u006e\u0067 \u0074\u1ea3\u0069 \u0111\u01b0\u1ee3\u0063 danh s\u00e1ch y\u00eau th\u00edch.</p>
+          <Button variant="outline" onClick={() => void loadFavorites()}>\u0054\u0068\u1eed l\u1ea1i</Button>
         </div>
       ) : favoriteMovies.length === 0 ? (
         <EmptyState
@@ -137,11 +152,12 @@ export const FavoritesPage: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
           {favoriteMovies.map((movie) => (
             <div key={movie.id} className="relative group">
-              <MovieCard movie={movie} />
+            <MovieCard movie={movie} initiallyFavorited />
             </div>
           ))}
         </div>
       )}
+      </>}
     </div>
   );
 };

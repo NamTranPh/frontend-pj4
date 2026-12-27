@@ -1,55 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Play, Star, Heart } from 'lucide-react';
+import { Play, Star, Heart, Film } from 'lucide-react';
 import { Movie } from '../types/movie.types';
 import { Badge } from '../../../components/ui/Badge';
+import { favoriteService } from '../../favorites/services/favoriteService';
+import { useAuthModal } from '../../auth/context/AuthModalContext';
+import { loadFavoriteSlugs, invalidateFavoriteSlugs } from '../../favorites/services/favoriteCache';
+import { subscribeAuthChanged } from '../../../utils/authEvents';
 
 export interface MovieCardProps {
   movie: Movie;
   className?: string;
+  initiallyFavorited?: boolean;
 }
 
-export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '' }) => {
+export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', initiallyFavorited = false }) => {
   const navigate = useNavigate();
-  const [isFavorited, setIsFavorited] = useState<boolean>(false);
+  const { openLogin } = useAuthModal();
+  const [isFavorited, setIsFavorited] = useState<boolean>(initiallyFavorited);
   const [showToast, setShowToast] = useState<string | null>(null);
 
-  // Khởi tạo trạng thái Yêu Thích từ localStorage (Optimistic Persistence)
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('cyber_favorites');
-      if (saved) {
-        const ids: (string | number)[] = JSON.parse(saved);
-        setIsFavorited(ids.includes(movie.id));
-      }
-    } catch {
-      // Bỏ qua lỗi parse
-    }
-  }, [movie.id]);
+    let active = true;
+    const refresh = () => {
+      if (!localStorage.getItem('accessToken')) { setIsFavorited(false); return; }
+      void loadFavoriteSlugs().then((slugs) => { if (active) setIsFavorited(slugs.has(movie.slug)); }).catch(() => undefined);
+    };
+    refresh();
+    const unsubscribe = subscribeAuthChanged(refresh);
+    window.addEventListener('favorites-changed', refresh);
+    return () => { active = false; unsubscribe(); window.removeEventListener('favorites-changed', refresh); };
+  }, [movie.slug]);
 
-  const handleToggleFavorite = (e: React.MouseEvent) => {
+  const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
+    if (!localStorage.getItem('accessToken')) { openLogin(); return; }
+    const previous = isFavorited;
+    setIsFavorited(!previous);
     try {
-      const saved = localStorage.getItem('cyber_favorites');
-      let ids: (string | number)[] = saved ? JSON.parse(saved) : [];
-      const newStatus = !isFavorited;
-
-      if (newStatus) {
-        if (!ids.includes(movie.id)) ids.push(movie.id);
-        setShowToast('Đã lưu vào danh sách Yêu Thích ❤️');
-      } else {
-        ids = ids.filter((id) => id !== movie.id);
-        setShowToast('Đã xóa khỏi danh sách Yêu Thích');
-      }
-
-      localStorage.setItem('cyber_favorites', JSON.stringify(ids));
-      setIsFavorited(newStatus);
-
-      setTimeout(() => setShowToast(null), 2200);
-    } catch (err) {
-      console.error('Failed to update favorites:', err);
+      if (previous) await favoriteService.remove(movie.slug);
+      else await favoriteService.add(movie.slug);
+      setShowToast(previous ? 'Đã xóa khỏi danh sách yêu thích.' : 'Đã lưu vào danh sách yêu thích.');
+      window.setTimeout(() => setShowToast(null), 2200);
+      invalidateFavoriteSlugs();
+    } catch {
+      setIsFavorited(previous);
+      setShowToast('Chưa thể cập nhật. Vui lòng thử lại.');
+      window.setTimeout(() => setShowToast(null), 2200);
     }
   };
 
@@ -77,18 +76,14 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '' }) =
 
       {/* Khung Poster tỷ lệ 2:3 */}
       <div className="relative aspect-2/3 w-full overflow-hidden bg-slate-900">
+        <div aria-hidden="true" className="absolute inset-0 grid place-items-center bg-linear-to-br from-slate-800 to-slate-950 text-slate-300"><Film size={32} /></div>
         <img
           src={movie.posterUrl || movie.backdropUrl}
           alt={movie.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           loading="lazy"
           onError={(e) => {
-            // Fallback khi ảnh bị lỗi link
-            const target = e.target as HTMLImageElement;
-            if (!target.src.includes('placeholder')) {
-              target.src =
-                'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&auto=format&fit=crop&q=80';
-            }
+            (e.currentTarget as HTMLImageElement).style.display = 'none';
           }}
         />
 

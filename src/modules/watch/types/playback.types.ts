@@ -7,6 +7,7 @@ export interface PlayContentResult {
   playbackUrl: string;
   playbackToken: string;
   resumePositionSeconds: number;
+  playbackSessionId: string;
 }
 
 export interface PlayRequestOptions {

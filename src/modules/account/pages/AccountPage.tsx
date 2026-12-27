@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   User,
   Crown,
@@ -14,7 +14,6 @@ import {
   History,
   Lock,
   Camera,
-  Trash2,
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -28,16 +27,24 @@ import { accountService } from '../services/accountService';
 import { membershipService } from '../../membership/services/membershipService';
 import { UserProfileResult } from '../types/account.types';
 import { MyMembershipResult } from '../../membership/types/membership.types';
-
-const FALLBACK_AVATAR =
-  'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=256&auto=format&fit=crop';
+import { Avatar } from '../../../components/ui/Avatar';
+import { AvatarEditModal } from '../components/AvatarEditModal';
+import { notifyProfileChanged } from '../../../utils/profileEvents';
+import { AccountSessions } from '../components/AccountSessions';
+import { PaymentHistory } from '../components/PaymentHistory';
 
 export const AccountPage: React.FC = () => {
   const navigate = useNavigate();
   const { openLogin } = useAuthModal();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'membership' | 'security'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'membership' | 'security'>(() => searchParams.get('tab') === 'membership' ? 'membership' : 'profile');
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+
+  const selectTab = (tab: 'profile' | 'membership' | 'security') => {
+    setActiveTab(tab);
+    setSearchParams(tab === 'profile' ? {} : { tab }, { replace: true });
+  };
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
     Boolean(localStorage.getItem('accessToken'))
@@ -51,6 +58,10 @@ export const AccountPage: React.FC = () => {
   const [address, setAddress] = useState<string>('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    setActiveTab(tab === 'membership' || tab === 'security' ? tab : 'profile');
+  }, [searchParams]);
 
   // Membership State
   const [membership, setMembership] = useState<MyMembershipResult | null>(null);
@@ -119,6 +130,7 @@ export const AccountPage: React.FC = () => {
     try {
       const data = await accountService.getMe();
       setProfile(data);
+      notifyProfileChanged();
       setFullName(data.name ?? '');
       setPhone(data.phone ?? '');
       setAddress(data.address ?? '');
@@ -148,6 +160,7 @@ export const AccountPage: React.FC = () => {
         address: address.trim() || undefined,
       });
       setProfile(updated);
+      notifyProfileChanged();
       setFullName(updated.name ?? '');
       setPhone(updated.phone ?? '');
       setAddress(updated.address ?? '');
@@ -159,29 +172,21 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) {
-      return;
-    }
-    if (!file.type.startsWith('image/')) {
-      showToast.error('Vui lòng chọn tệp hình ảnh hợp lệ!');
-      return;
-    }
+  const handleCropComplete = async (file: File) => {
     setUploadingAvatar(true);
     try {
       const updated = await accountService.uploadAvatar(file);
       setProfile(updated);
+      notifyProfileChanged();
       showToast.success('Đã cập nhật ảnh đại diện!');
     } catch (error) {
-      showToast.error(getFriendlyErrorMessage(error, 'Upload ảnh đại diện thất bại.'));
+      throw new Error(getFriendlyErrorMessage(error, 'Upload ảnh đại diện thất bại.'));
     } finally {
       setUploadingAvatar(false);
     }
   };
 
-  const handleDeleteAvatar = async () => {
+  const handleDeleteAvatar = async (): Promise<boolean> => {
     const res = await showConfirmDialog({
       title: 'Xóa Ảnh Đại Diện?',
       text: 'Ảnh đại diện hiện tại sẽ được gỡ khỏi tài khoản của bạn.',
@@ -190,14 +195,17 @@ export const AccountPage: React.FC = () => {
       icon: 'warning',
     });
     if (!res.isConfirmed) {
-      return;
+      return false;
     }
     try {
       await accountService.deleteAvatar();
       setProfile((prev) => (prev ? { ...prev, profileUrl: null } : prev));
+      notifyProfileChanged();
       showToast.success('Đã xóa ảnh đại diện.');
+      return true;
     } catch (error) {
       showToast.error(getFriendlyErrorMessage(error, 'Xóa ảnh đại diện thất bại.'));
+      return false;
     }
   };
 
@@ -308,52 +316,13 @@ export const AccountPage: React.FC = () => {
             <div className="absolute -top-16 -right-16 w-36 h-36 bg-[#00F0FF]/10 rounded-full blur-2xl pointer-events-none" />
 
             {/* Avatar Viền Neon Cyan */}
-            <div className="relative group">
-              <div className="w-24 h-24 rounded-full bg-linear-to-tr from-[#00A6FF] to-[#00F0FF] p-0.5 shadow-[0_0_25px_rgba(0,240,255,0.4)]">
-                <img
-                  src={profile?.profileUrl || FALLBACK_AVATAR}
-                  alt="Avatar"
-                  className="w-full h-full rounded-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.src = FALLBACK_AVATAR;
-                  }}
-                />
+            <div className="relative">
+              <div className="w-28 h-28 rounded-full bg-linear-to-tr from-[#00A6FF] to-[#00F0FF] p-0.5 shadow-[0_0_25px_rgba(0,240,255,0.4)]">
+                <Avatar src={profile?.profileUrl} name={profile?.name} alt="Ảnh đại diện tài khoản" size="2xl" shape="circle" loading="eager" className="w-full h-full border-0 bg-sky-50 dark:bg-[#070913]" />
               </div>
-              <div className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#070913] border-2 border-[#00F0FF] flex items-center justify-center text-[#00F0FF]">
-                <Crown size={14} />
-              </div>
-              <div className="absolute inset-0 rounded-full bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadingAvatar}
-                  className="w-8 h-8 rounded-full bg-[#00F0FF] text-[#070913] flex items-center justify-center cursor-pointer disabled:opacity-50"
-                  aria-label="Đổi ảnh đại diện"
-                >
-                  {uploadingAvatar ? (
-                    <span className="w-3.5 h-3.5 border-2 border-[#070913] border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <Camera size={15} />
-                  )}
-                </button>
-                {profile?.profileUrl && (
-                  <button
-                    type="button"
-                    onClick={handleDeleteAvatar}
-                    className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center cursor-pointer"
-                    aria-label="Xóa ảnh đại diện"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                )}
-              </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleAvatarChange}
-              />
+              <button type="button" onClick={() => setIsAvatarModalOpen(true)} disabled={uploadingAvatar} aria-label="Xem và chỉnh sửa ảnh đại diện" className="absolute bottom-0 right-0 grid h-9 w-9 place-items-center rounded-full border-2 border-[#00A6FF] bg-white text-[#1765c1] shadow-lg hover:bg-sky-100 dark:border-[#00F0FF] dark:bg-[#070913] dark:text-[#00F0FF] dark:hover:bg-[#00F0FF] dark:hover:text-[#070913] disabled:opacity-50">
+                {uploadingAvatar ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : <Camera size={17} />}
+              </button>
             </div>
 
             {/* Tên & Gói VIP */}
@@ -399,6 +368,8 @@ export const AccountPage: React.FC = () => {
               </Link>
             </div>
 
+            <div className="flex flex-wrap gap-3 text-sm"><Link to="/notifications" className="min-h-11 rounded-xl border border-slate-200 px-4 py-3 text-sky-700 dark:border-[#162038] dark:text-cyan-300">Thông báo</Link><Link to="/reports" className="min-h-11 rounded-xl border border-slate-200 px-4 py-3 text-sky-700 dark:border-[#162038] dark:text-cyan-300">Báo lỗi đã gửi</Link></div>
+
             {/* Nút Đăng Xuất */}
             <Button
               variant="outline"
@@ -417,7 +388,7 @@ export const AccountPage: React.FC = () => {
           <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-[#0d1224] border border-slate-200 dark:border-[#162038]">
             <button
               type="button"
-              onClick={() => setActiveTab('profile')}
+              onClick={() => selectTab('profile')}
               className={`flex-1 min-h-[40px] px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'profile'
                   ? 'bg-white dark:bg-[#070913] text-[#00A6FF] dark:text-[#00F0FF] shadow-md border border-slate-200 dark:border-[#00F0FF]/30'
@@ -430,7 +401,7 @@ export const AccountPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setActiveTab('membership')}
+              onClick={() => selectTab('membership')}
               className={`flex-1 min-h-[40px] px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'membership'
                   ? 'bg-white dark:bg-[#070913] text-amber-500 dark:text-[#FFEE00] shadow-md border border-slate-200 dark:border-[#FFEE00]/30'
@@ -438,12 +409,12 @@ export const AccountPage: React.FC = () => {
               }`}
             >
               <Crown size={15} />
-              <span>Gói VIP & Dịch Vụ</span>
+              <span>Gói đăng ký & Dịch vụ</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab('security')}
+              onClick={() => selectTab('security')}
               className={`flex-1 min-h-[40px] px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'security'
                   ? 'bg-white dark:bg-[#070913] text-rose-500 dark:text-rose-400 shadow-md border border-slate-200 dark:border-rose-500/30'
@@ -588,14 +559,6 @@ export const AccountPage: React.FC = () => {
                         {membership.maxDevices} thiết bị
                       </div>
                     )}
-                    {membership.canDownload && (
-                      <div className="flex items-center gap-2">
-                        <Check size={14} className="text-[#00F0FF]" /> Tải phim xem offline
-                      </div>
-                    )}
-                    <div className="flex items-center gap-2">
-                      <Check size={14} className="text-[#00F0FF]" /> Không quảng cáo làm phiền
-                    </div>
                   </div>
                 </div>
               ) : (
@@ -605,16 +568,17 @@ export const AccountPage: React.FC = () => {
                     Bạn chưa có gói VIP đang hoạt động
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Nâng cấp VIP để xem phim 4K Ultra HD, không quảng cáo và tải phim offline.
+                    Xem các gói đăng ký và quyền lợi cụ thể của từng gói.
                   </p>
                 </div>
               )}
+              <PaymentHistory />
             </div>
           )}
 
           {/* TAB 3: BẢO MẬT & ĐỔI MẬT KHẨU */}
           {activeTab === 'security' && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0d1224] border border-slate-200 dark:border-[#162038] shadow-xl space-y-6">
+            <div className="space-y-6"><div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0d1224] border border-slate-200 dark:border-[#162038] shadow-xl space-y-6">
               <div className="space-y-1">
                 <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Lock size={18} className="text-rose-500" /> Đổi Mật Khẩu Đăng Nhập
@@ -675,10 +639,11 @@ export const AccountPage: React.FC = () => {
                   </Button>
                 </div>
               </form>
-            </div>
+            </div><AccountSessions /></div>
           )}
         </div>
       </div>
+      <AvatarEditModal isOpen={isAvatarModalOpen} onClose={() => setIsAvatarModalOpen(false)} currentAvatarUrl={profile?.profileUrl} name={profile?.name} onSaveAvatar={handleCropComplete} onDeleteAvatar={handleDeleteAvatar} />
     </div>
   );
 };

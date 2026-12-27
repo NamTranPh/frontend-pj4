@@ -39,9 +39,12 @@ export function usePlaybackSession({
 }: UsePlaybackSessionParams) {
   const tokenRef = useRef<string>('');
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  const [playbackSessionId, setPlaybackSessionId] = useState<string | null>(null);
+  const [resumePositionSeconds, setResumePositionSeconds] = useState(0);
   const [tokenVersion, setTokenVersion] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   const onFatalRef = useRef(onFatal);
   onFatalRef.current = onFatal;
@@ -49,6 +52,8 @@ export function usePlaybackSession({
   useEffect(() => {
     tokenRef.current = '';
     setPlaybackUrl(null);
+    setPlaybackSessionId(null);
+    setResumePositionSeconds(0);
     setTokenVersion(0);
     setError(null);
 
@@ -124,6 +129,8 @@ export function usePlaybackSession({
         const result = await request();
         if (disposed) return;
         tokenRef.current = result.playbackToken;
+        setPlaybackSessionId(result.playbackSessionId);
+        setResumePositionSeconds(result.resumePositionSeconds ?? 0);
         networkAttempt = 0;
         setTokenVersion((version) => version + 1);
         setError(null);
@@ -143,6 +150,8 @@ export function usePlaybackSession({
         if (disposed) return;
         tokenRef.current = result.playbackToken;
         setPlaybackUrl(result.playbackUrl);
+        setPlaybackSessionId(result.playbackSessionId);
+        setResumePositionSeconds(result.resumePositionSeconds ?? 0);
         setTokenVersion((version) => version + 1);
         scheduleRefresh();
       } catch (err) {
@@ -160,7 +169,7 @@ export function usePlaybackSession({
       clearTimer();
       controller.abort();
     };
-  }, [movieSlug, episodeNumber, isAuthenticated]);
+  }, [movieSlug, episodeNumber, isAuthenticated, retryKey]);
 
-  return { playbackUrl, tokenRef, tokenVersion, isLoading, error };
+  return { playbackUrl, playbackSessionId, resumePositionSeconds, tokenRef, tokenVersion, isLoading, error, retry: () => setRetryKey((key) => key + 1) };
 }

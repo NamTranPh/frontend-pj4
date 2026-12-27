@@ -27,10 +27,6 @@ function buildFeatures(plan: MembershipPlanResult): string[] {
   if (plan.maxDevices != null) {
     features.push(`${plan.maxDevices} thiết bị xem cùng lúc`);
   }
-  if (plan.canDownload) {
-    features.push('Tải phim xem offline');
-  }
-  features.push('Không quảng cáo ngắt quãng');
   return features;
 }
 

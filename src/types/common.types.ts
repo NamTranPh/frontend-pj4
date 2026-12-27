@@ -9,7 +9,7 @@ export interface ApiResponse<T> {
     totalItems: number;
     totalPages: number;
   } | null;
-  errors?: Record<string, string[]> | null;
+  errors?: Record<string, string | string[]> | null;
   timestamp: string;
 }
 

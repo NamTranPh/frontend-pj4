@@ -1,6 +1,7 @@
 import { env } from '../config/env';
 import { notifyAuthChanged } from '../utils/authEvents';
 import type { ApiResponse } from '../types/common.types';
+import { DEFAULT_API_ERROR_MESSAGE, getApiErrorMessage } from './errorMessages';
 
 export interface PageResult<T> {
   items: T[];
@@ -13,16 +14,69 @@ export interface PageResult<T> {
 
 export class ApiError extends Error {
   status: number;
-  code?: string;
+  code: string;
+  originalMessage: string;
+  fieldErrors: Record<string, string>;
   data?: unknown;
 
-  constructor(message: string, status: number, code?: string, data?: unknown) {
-    super(message);
+  constructor(
+    status: number,
+    code: string,
+    originalMessage: string,
+    fieldErrors: Record<string, string> = {},
+    data?: unknown,
+  ) {
+    super(getApiErrorMessage(code));
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+    this.originalMessage = originalMessage;
+    this.fieldErrors = fieldErrors;
     this.data = data;
   }
+}
+
+interface ErrorEnvelope {
+  code?: unknown;
+  message?: unknown;
+  errors?: unknown;
+}
+
+function parseFieldErrors(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([field, messages]) => {
+      const message = Array.isArray(messages)
+        ? messages.find((item): item is string => typeof item === 'string')
+        : messages;
+      return typeof message === 'string' && message.trim() ? [[field, message]] : [];
+    }),
+  );
+}
+
+async function readErrorPayload(response: Response): Promise<ErrorEnvelope> {
+  try {
+    const body: unknown = await response.json();
+    return body && typeof body === 'object' ? body as ErrorEnvelope : {};
+  } catch {
+    return {};
+  }
+}
+
+function toApiError(response: Response, payload: ErrorEnvelope): ApiError {
+  const code = typeof payload.code === 'string' ? payload.code.toLowerCase() : `http_${response.status}`;
+  const originalMessage = typeof payload.message === 'string' ? payload.message : '';
+  return new ApiError(
+    response.status,
+    code,
+    originalMessage,
+    parseFieldErrors(payload.errors),
+    payload,
+  );
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError';
 }
 
 interface RequestOptions extends RequestInit {
@@ -102,29 +156,25 @@ class FetchClient {
           }
           const retryResponse = await fetch(url, { ...config, headers: requestHeaders });
           if (!retryResponse.ok) {
-            const retryData = await retryResponse.json().catch(() => ({ message: retryResponse.statusText }));
-            throw new ApiError(
-              retryData?.message || `HTTP error ${retryResponse.status}`,
-              retryResponse.status,
-              retryData?.code,
-              retryData
-            );
+            throw toApiError(retryResponse, await readErrorPayload(retryResponse));
           }
           return this.readData<T>(retryResponse);
         }
       }
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: response.statusText }));
-        const code = errorData?.code;
-        const message = errorData?.message || `HTTP error ${response.status}`;
-        throw new ApiError(message, response.status, code, errorData);
+        throw toApiError(response, await readErrorPayload(response));
       }
 
       return this.readData<T>(response);
     } catch (error) {
-      console.warn(`[fetchClient] API request failed to ${url}:`, error);
-      throw error;
+      if (isAbortError(error)) throw error;
+      if (error instanceof ApiError) {
+        console.warn(`[fetchClient] API request failed: ${error.status} ${error.code}`);
+        throw error;
+      }
+      console.warn(`[fetchClient] Network request failed for ${url}`);
+      throw new ApiError(0, 'network_error', error instanceof Error ? error.message : DEFAULT_API_ERROR_MESSAGE);
     }
   }
 

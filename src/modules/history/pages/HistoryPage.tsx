@@ -1,48 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { History, Play, Trash2, ArrowLeft, Clock, Film, Sparkles, CheckCircle2 } from 'lucide-react';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { showToast, showConfirmDialog } from '../../../utils/alert';
-
-export interface WatchHistoryItem {
-  id: string | number;
-  movieSlug: string;
-  movieTitle: string;
-  posterUrl: string;
-  backdropUrl?: string;
-  episode?: number;
-  totalEpisodes?: number;
-  currentTime: number; // in seconds
-  duration: number; // in seconds
-  updatedAt: string;
-}
-
-const DEFAULT_MOCK_HISTORY: WatchHistoryItem[] = [
-  {
-    id: '1',
-    movieSlug: 'chu-thuat-hoi-chien',
-    movieTitle: 'Chú Thuật Hồi Chiến (Jujutsu Kaisen 0)',
-    posterUrl: '/img/banner/chu_thuat_hoi_chien/chu_thuat_hoi_chien.png',
-    backdropUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1920&auto=format&fit=crop',
-    currentTime: 3120,
-    duration: 6300,
-    updatedAt: '2 giờ trước',
-  },
-  {
-    id: '5',
-    movieSlug: 'sword-art-online-gun-gale-online-2',
-    movieTitle: 'Sword Art Online: Gun Gale Online Phần 2',
-    posterUrl: '/img/banner/sword_art_online_ngoai_truyen_gun_gale_online_phan_2/logo.png',
-    backdropUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1920&auto=format&fit=crop',
-    episode: 4,
-    totalEpisodes: 24,
-    currentTime: 850,
-    duration: 1440,
-    updatedAt: 'Hôm qua',
-  },
-];
+import { historyService } from '../services/historyService';
+import type { WatchHistoryDto } from '../types/history.types';
+import { ApiError } from '../../../api/fetchClient';
+import { useAuthModal } from '../../auth/context/AuthModalContext';
+import { subscribeAuthChanged } from '../../../utils/authEvents';
 
 const formatDuration = (seconds: number): string => {
   const m = Math.floor(seconds / 60);
@@ -51,30 +18,34 @@ const formatDuration = (seconds: number): string => {
 };
 
 export const HistoryPage: React.FC = () => {
-  const [historyItems, setHistoryItems] = useState<WatchHistoryItem[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [historyItems, setHistoryItems] = useState<WatchHistoryDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('accessToken'));
+  const { openLogin } = useAuthModal();
+  useEffect(() => subscribeAuthChanged(() => setIsAuthenticated(!!localStorage.getItem('accessToken'))), []);
 
-  const loadHistory = () => {
+  const loadHistory = async () => {
+    if (!isAuthenticated) { setHistoryItems([]); setIsLoading(false); return; }
     setIsLoading(true);
     try {
-      const saved = localStorage.getItem('cyber_watch_history');
-      if (saved) {
-        setHistoryItems(JSON.parse(saved));
-      } else {
-        // Khởi tạo mock data ban đầu nếu người dùng chưa có
-        localStorage.setItem('cyber_watch_history', JSON.stringify(DEFAULT_MOCK_HISTORY));
-        setHistoryItems(DEFAULT_MOCK_HISTORY);
-      }
-    } catch {
+      const response = await historyService.list(page);
+      if (page > 1 && (response.items ?? []).length === 0) { setSearchParams({ page: String(page - 1) }, { replace: true }); return; }
+      setHistoryItems(response.items ?? []);
+      setTotalPages(response.totalPages ?? 1);
+      setLoadError(false);
+    } catch (error) {
       setHistoryItems([]);
+      setLoadError(error instanceof ApiError);
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    loadHistory();
-  }, []);
+  useEffect(() => { void loadHistory(); }, [isAuthenticated, page]);
 
   const handleClearAll = async () => {
     if (historyItems.length === 0) return;
@@ -88,9 +59,8 @@ export const HistoryPage: React.FC = () => {
     });
 
     if (res.isConfirmed) {
-      localStorage.setItem('cyber_watch_history', JSON.stringify([]));
-      setHistoryItems([]);
-      showToast.success('Đã xóa sạch toàn bộ lịch sử xem phim!');
+      try { await historyService.clear(); setHistoryItems([]); setTotalPages(1); setSearchParams({}, { replace: true }); showToast.success('Đã xóa lịch sử xem.'); }
+      catch { showToast.error('Không xóa được lịch sử xem. Vui lòng thử lại.'); }
     }
   };
 
@@ -107,10 +77,8 @@ export const HistoryPage: React.FC = () => {
     });
 
     if (res.isConfirmed) {
-      const updated = historyItems.filter((item) => item.id !== id);
-      localStorage.setItem('cyber_watch_history', JSON.stringify(updated));
-      setHistoryItems(updated);
-      showToast.info('Đã xóa bộ phim khỏi lịch sử xem.');
+      try { await historyService.remove(String(id)); await loadHistory(); showToast.info('Đã xóa phim khỏi lịch sử xem.'); }
+      catch { showToast.error('Không xóa được phim khỏi lịch sử xem. Vui lòng thử lại.'); }
     }
   };
 
@@ -169,6 +137,7 @@ export const HistoryPage: React.FC = () => {
       </div>
 
       {/* Danh Sách Lịch Sử Hoặc Empty State */}
+      {!isAuthenticated ? <div className="rounded-2xl border border-slate-200 dark:border-[#162038] p-8 text-center space-y-3"><p className="text-slate-600 dark:text-slate-300">Đăng nhập để xem lịch sử và tiếp tục xem phim.</p><Button variant="primary" onClick={openLogin}>Đăng nhập</Button></div> : <>
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -177,6 +146,11 @@ export const HistoryPage: React.FC = () => {
               className="h-44 rounded-2xl bg-slate-200 dark:bg-slate-800/60 animate-pulse border border-slate-300 dark:border-slate-700/40"
             />
           ))}
+        </div>
+      ) : loadError ? (
+        <div role="alert" className="rounded-2xl border border-rose-300 dark:border-rose-500/40 p-8 text-center space-y-3">
+          <p className="text-rose-700 dark:text-rose-300">Không tải được lịch sử xem.</p>
+          <Button variant="outline" onClick={() => void loadHistory()}>Thử lại</Button>
         </div>
       ) : historyItems.length === 0 ? (
         <EmptyState
@@ -193,7 +167,7 @@ export const HistoryPage: React.FC = () => {
           {historyItems.map((item) => {
             const progressPercent = Math.min(
               100,
-              Math.max(0, Math.round((item.currentTime / item.duration) * 100))
+              Math.max(0, Math.round((item.lastPosition / item.totalDuration) * 100))
             );
             const isCompleted = progressPercent >= 95;
 
@@ -208,6 +182,7 @@ export const HistoryPage: React.FC = () => {
                     src={item.backdropUrl || item.posterUrl}
                     alt={item.movieTitle}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-[#070913] via-black/40 to-transparent" />
 
@@ -223,8 +198,8 @@ export const HistoryPage: React.FC = () => {
 
                   {/* Badges góc trên */}
                   <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    {item.episode ? (
-                      <Badge variant="cyan">Tập {item.episode}</Badge>
+                    {item.episodeNumber ? (
+                      <Badge variant="cyan">Tập {item.episodeNumber}</Badge>
                     ) : (
                       <Badge variant="cyan">Bản Đầy Đủ</Badge>
                     )}
@@ -239,8 +214,9 @@ export const HistoryPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={(e) => handleRemoveItem(e, item.id, item.movieTitle)}
-                    className="absolute top-2.5 right-2.5 w-8 h-8 rounded-xl bg-black/60 hover:bg-rose-600 text-slate-300 hover:text-white backdrop-blur-md flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
+                    className="absolute top-2.5 right-2.5 min-w-11 min-h-11 rounded-xl bg-black/60 hover:bg-rose-600 text-slate-300 hover:text-white backdrop-blur-md flex items-center justify-center transition-all cursor-pointer opacity-80 hover:opacity-100"
                     title="Xóa khỏi lịch sử"
+                    aria-label={`Xóa ${item.movieTitle} khỏi lịch sử`}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -263,9 +239,9 @@ export const HistoryPage: React.FC = () => {
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1.5">
                       <span className="flex items-center gap-1 font-mono text-[11px] text-[#00A6FF] dark:text-[#00F0FF]">
                         <Clock size={12} />
-                        {formatDuration(item.currentTime)} / {formatDuration(item.duration)} ({progressPercent}%)
+                        {formatDuration(item.lastPosition)} / {formatDuration(item.totalDuration)} ({progressPercent}%)
                       </span>
-                      <span className="text-[11px] text-slate-400">{item.updatedAt}</span>
+                      <span className="text-[11px] text-slate-400">{new Date(item.watchedAt).toLocaleString('vi-VN')}</span>
                     </div>
                   </div>
 
@@ -276,7 +252,7 @@ export const HistoryPage: React.FC = () => {
                       className="w-full min-h-[38px] text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_12px_rgba(0,240,255,0.25)] hover:shadow-[0_0_20px_rgba(0,240,255,0.45)] cursor-pointer"
                     >
                       <Play size={13} className="fill-current" />
-                      <span>Tiếp Tục Xem Từ Phút {Math.floor(item.currentTime / 60)}</span>
+                      <span>Tiếp Tục Xem Từ Phút {Math.floor(item.lastPosition / 60)}</span>
                     </Button>
                   </Link>
                 </div>
@@ -285,6 +261,8 @@ export const HistoryPage: React.FC = () => {
           })}
         </div>
       )}
+      {!isLoading && !loadError && totalPages > 1 && <nav aria-label="Phân trang lịch sử xem" className="flex items-center justify-center gap-3 pt-5"><Button variant="outline" disabled={page <= 1} onClick={() => setSearchParams({ page: String(page - 1) })}>Trang trước</Button><span className="text-sm text-slate-600 dark:text-slate-300">Trang {page}/{totalPages}</span><Button variant="outline" disabled={page >= totalPages} onClick={() => setSearchParams({ page: String(page + 1) })}>Trang sau</Button></nav>}
+      </>}
     </div>
   );
 };

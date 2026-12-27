@@ -79,7 +79,7 @@ export const Footer: React.FC = () => {
                 to="/vip"
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
-                Đặc Quyền Hội Viên VIP PayOS
+                Đặc quyền hội viên VIP
               </Link>
             </li>
             <li>

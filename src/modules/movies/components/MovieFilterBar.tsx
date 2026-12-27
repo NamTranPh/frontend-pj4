@@ -22,8 +22,8 @@ export const MovieFilterBar: React.FC<MovieFilterBarProps> = ({
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-[#162038] pb-3 overflow-x-auto scrollbar-none">
         {[
           { label: 'Tất Cả Định Dạng', shortLabel: 'Tất Cả', value: '' },
-          { label: 'Phim Lẻ (Single)', shortLabel: 'Phim Lẻ', value: 'SINGLE' },
-          { label: 'Phim Bộ (Series)', shortLabel: 'Phim Bộ', value: 'SERIES' },
+          { label: 'Phim Lẻ', shortLabel: 'Phim Lẻ', value: 'SINGLE' },
+          { label: 'Phim Bộ', shortLabel: 'Phim Bộ', value: 'SERIES' },
         ].map((tab) => (
           <button
             key={tab.value}

@@ -29,6 +29,7 @@
 25. [Quy chuẩn Thiết kế Đáp ứng (Responsive Design & 4 Breakpoints)](#25-quy-chuẩn-thiết-kế-đáp-ứng-responsive-design--4-breakpoints)
 26. [Quy chuẩn áp dụng UI/UX Agent Skills (`impeccable` & `design-taste-frontend`)](#26-quy-chuẩn-áp-dụng-UI/UX-agent-skill)
 27. [Quy tắc Tài liệu Lịch sử & Plan theo dõi tiến độ](#27-quy-tắc-tài-liệu-lịch-sử--plan-theo-dõi-tiến-độ)
+28. [Design system và xử lý lỗi API](#28-design-system-và-xử-lý-lỗi-api)
 
 ---
 
@@ -193,7 +194,7 @@ src/
 
 Tuân thủ nguyên tắc: **Giao diện hài hòa, thân thiện, dễ nhìn, không quá tối và không quá sáng**.
 
-### 5.1. Bảng màu chuẩn (Movie Client Palette - Đồng bộ theo COLOR_PALETTE.md)
+### 5.1. Bảng màu chuẩn (nguồn chuẩn: DESIGN.md)
 
 - **Nền chính (Background):** `bg-[#070913]` (`--color-cyber-bg` / `--color-surface-bg`).
   - ❌ **Tránh:** Màu đen tuyệt đối `#000000` (làm mất chiều sâu khối, gây mỏi mắt khi xem phim ban đêm).
@@ -212,6 +213,8 @@ Tuân thủ nguyên tắc: **Giao diện hài hòa, thân thiện, dễ nhìn, k
   - Thành công / Đang phát: `emerald-400` (#10b981).
   - Lỗi / Hủy: `rose-500` (#f43f5e).
   - Viền phát sáng / Focus: `--color-surface-glow` (`rgba(0, 240, 255, 0.35)`) qua các class `shadow-glow-cyan`, `shadow-glow-magenta`, `shadow-glow-violet`.
+
+Toàn bộ quyết định màu, typography, bố cục và pattern UI phải theo [`DESIGN.md`](DESIGN.md). `src/index.css` là nguồn token đang được code sử dụng. [`COLOR_PALETTE.md`](COLOR_PALETTE.md) là tài liệu palette cũ, chỉ để tra cứu/chuyển tiếp và phải được đồng bộ nếu token trong `DESIGN.md` thay đổi; không dùng nó làm tài liệu thiết kế chính.
 
 ### 5.2. Hiệu ứng & Tương tác
 
@@ -668,3 +671,18 @@ Mọi thay đổi mã nguồn phải đi kèm tài liệu theo dõi để ngư�
   - Cập nhật chính `AGENTS.md` nếu thay đổi cấu trúc thư mục, quy ước đặt tên hoặc design tokens.
 
 **Không được coi feature là hoàn thành nếu chưa cập nhật đầy đủ `AGENTS_HISTORY.md` và file `plan/` tương ứng.**
+
+---
+
+## 28. Design system và xử lý lỗi API
+
+- [`DESIGN.md`](DESIGN.md) là nguồn chuẩn chính cho màu sắc, bố cục, typography và tương tác. `src/index.css` là nguồn token code; `COLOR_PALETTE.md` là tài liệu cũ để đối chiếu, cần đồng bộ khi DESIGN/token thay đổi.
+- [`API_ERRORS.md`](API_ERRORS.md) là quy chuẩn và catalog `code`; [`src/api/errorMessages.ts`](src/api/errorMessages.ts) là mapping runtime duy nhất từ code sang thông báo tiếng Việt và field mặc định. Đối chiếu `backend-pj4/.../common/constants/ErrorCode.java`; mã phát sinh riêng ở security/filter/controller cũng phải được ghi vào catalog và mapping.
+- Trước khi sửa page/component, đọc `DESIGN.md` và kiểm tra tokens trong `src/index.css`.
+- Trước khi sửa fetch client, service, submit form hoặc error UI, đọc `API_ERRORS.md` và đối chiếu controller/DTO backend.
+- Khi làm plan nối API, mỗi task phải đáp ứng data integrity trong `DESIGN.md` và error state trong `API_ERRORS.md`.
+- Skill UI/UX chỉ bổ sung hướng dẫn; không ghi đè brand, API contract hoặc quy tắc dự án.
+- Không render mock như data thật; loading, empty, unavailable và error là trạng thái riêng.
+- Không đưa raw backend message/code, token hoặc stack trace lên UI. Field error đặt cạnh field; abort khi đổi route/filter không hiện toast.
+- 401 dùng refresh flow tập trung; 403 giữ business code để phân biệt quyền/trạng thái.
+- Build thành công không đủ để đánh dấu feature hoàn tất; cần kiểm tra API/UX state theo plan.

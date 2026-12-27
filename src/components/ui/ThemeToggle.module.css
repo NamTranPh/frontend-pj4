@@ -4,6 +4,7 @@
  */
 
 .switch {
+  view-transition-name: theme-toggle;
   position: relative;
   display: inline-block;
   width: 60px;

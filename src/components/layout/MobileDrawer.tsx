@@ -16,8 +16,13 @@ import {
 } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { Button } from '../ui/Button';
+import type { GenreDto } from '../../modules/movies/types/movie.types';
 
 interface MobileDrawerProps {
+  genres: GenreDto[];
+  genresLoading: boolean;
+  genresError: boolean;
+  onRetryGenres: () => void;
   isOpen: boolean;
   onClose: () => void;
   searchQuery: string;
@@ -28,16 +33,11 @@ interface MobileDrawerProps {
   onLogout: () => void;
 }
 
-const FEATURED_GENRES = [
-  'Hành Động',
-  'Cyberpunk',
-  'Anime',
-  'Viễn Tưởng',
-  'Kinh Dị',
-  'Tình Cảm',
-];
-
 export const MobileDrawer: React.FC<MobileDrawerProps> = ({
+  genres,
+  genresLoading,
+  genresError,
+  onRetryGenres,
   isOpen,
   onClose,
   searchQuery,
@@ -73,9 +73,9 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const handleGenreClick = (genre: string) => {
+  const handleGenreClick = (genre: GenreDto) => {
     onClose();
-    navigate(`/movies?genre=${encodeURIComponent(genre)}`);
+    navigate(`/movies?genreId=${encodeURIComponent(genre.id)}`);
   };
 
   return (
@@ -321,7 +321,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               >
                 <div className="flex items-center gap-3">
                   <Crown size={18} className="text-amber-500 dark:text-[#FFEE00]" />
-                  <span>Gói VIP PayOS</span>
+                  <span>Gói VIP</span>
                 </div>
                 <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-600 dark:text-[#FFEE00] uppercase tracking-wider">
                   HOT
@@ -333,17 +333,20 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
           {/* 4. Thể loại phim phổ biến (Quick Genre Chips) */}
           <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-[#162038]">
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 px-3">
-              Thể Loại Nổi Bật
+              Thể loại phim
             </span>
             <div className="grid grid-cols-2 gap-2">
-              {FEATURED_GENRES.map((genre) => (
+              {genresLoading && <p role="status" className="col-span-2 px-3 text-sm text-slate-600 dark:text-slate-300">Đang tải thể loại…</p>}
+              {genresError && <button type="button" onClick={onRetryGenres} className="col-span-2 px-3 py-2 text-left text-sm text-rose-600 dark:text-rose-300">Không tải được thể loại. Thử lại</button>}
+              {!genresLoading && !genresError && genres.length === 0 && <p className="col-span-2 px-3 text-sm text-slate-600 dark:text-slate-300">Chưa có thể loại phim.</p>}
+              {genres.map((genre) => (
                 <button
-                  key={genre}
+                  key={genre.id}
                   type="button"
                   onClick={() => handleGenreClick(genre)}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100/80 dark:bg-[#0d1224] border border-slate-200 dark:border-[#162038] hover:border-[#00F0FF]/50 hover:text-[#00F0FF] transition-all text-left truncate cursor-pointer active:scale-95"
+                  className="min-h-11 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100/80 dark:bg-[#0d1224] border border-slate-200 dark:border-[#162038] hover:border-[#00F0FF]/50 hover:text-[#00F0FF] transition-all text-left truncate cursor-pointer active:scale-95"
                 >
-                  #{genre}
+                  #{genre.name}
                 </button>
               ))}
             </div>

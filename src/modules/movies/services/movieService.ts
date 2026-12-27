@@ -6,6 +6,7 @@ import {
   Movie,
   MovieDetailDto,
   MovieDto,
+  PublicEpisodeDto,
   mapMovie,
 } from '../types/movie.types';
 
@@ -49,6 +50,7 @@ export const movieService = {
     hero?: number;
     trending?: number;
     topRated?: number;
+    type?: string;
   }): Promise<FeaturedMovies> {
     const data = await fetchClient.get<FeaturedMoviesDto>(
       '/movies/featured',
@@ -56,6 +58,7 @@ export const movieService = {
         heroLimit: limits?.hero ?? 10,
         trendingLimit: limits?.trending ?? 10,
         topRatedLimit: limits?.topRated ?? 10,
+        type: limits?.type,
       }
     );
 
@@ -67,14 +70,16 @@ export const movieService = {
   },
 
   /** Danh sách phim có lọc và phân trang. Mặc định mới nhất trước. */
-  async getMovies(params?: MovieQueryParams): Promise<{
+  async getMovies(params?: MovieQueryParams, signal?: AbortSignal): Promise<{
     movies: Movie[];
     total: number;
     totalPages: number;
+    page: number;
   }> {
     const response = await fetchClient.get<PageResult<MovieDto>>(
       '/movies',
-      toQuery(params)
+      toQuery(params),
+      { signal }
     );
 
     const data = response.items ?? [];
@@ -82,6 +87,7 @@ export const movieService = {
       movies: data.map(mapMovie),
       total: response.totalItems ?? data.length,
       totalPages: response.totalPages ?? 1,
+      page: response.page ?? params?.page ?? 1,
     };
   },
 
@@ -101,13 +107,53 @@ export const movieService = {
     return (response ?? []).map(mapMovie);
   },
 
+  /** Lấy phim mới nhất thuộc bất kỳ thể loại nào của phim hiện tại. */
+  async getNewestRelatedMovies(genreIds: string[], currentMovieId: string | number, limit = 8, signal?: AbortSignal): Promise<Movie[]> {
+    const ids = [...new Set(genreIds.filter(Boolean))];
+    if (!ids.length) return [];
+    const lists = await Promise.all(ids.map((genreId) =>
+      this.getMovies({ genreId, page: 1, limit, sortBy: 'createdAt', sortDir: 'desc' }, signal),
+    ));
+    const unique = new Map<string, Movie>();
+    lists.flatMap((result) => result.movies).forEach((item) => {
+      if (String(item.id) !== String(currentMovieId)) unique.set(String(item.id), item);
+    });
+    return [...unique.values()]
+      .sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))
+      .slice(0, limit);
+  },
+
   /** Danh sách thể loại để dựng bộ lọc. */
   async getGenres(): Promise<GenreDto[]> {
-    const response = await fetchClient.get<GenreDto[]>('/genres', {
-      limit: 50,
-      sortBy: 'name',
-      sortDir: 'asc',
-    });
-    return response ?? [];
+    const genres: GenreDto[] = [];
+    let page = 1;
+    let totalPages = 1;
+    do {
+      const response = await fetchClient.get<PageResult<GenreDto>>('/genres', {
+        page,
+        limit: 50,
+        sortBy: 'name',
+        sortDir: 'asc',
+      });
+      genres.push(...(response.items ?? []));
+      totalPages = response.totalPages ?? 1;
+      page += 1;
+    } while (page <= totalPages);
+    return genres;
+  },
+
+  async getEpisodes(slug: string): Promise<PublicEpisodeDto[]> {
+    const episodes: PublicEpisodeDto[] = [];
+    let page = 1;
+    let totalPages = 1;
+    do {
+      const response = await fetchClient.get<PageResult<PublicEpisodeDto>>(
+        `/movies/${encodeURIComponent(slug)}/episodes`, { page, limit: 50, sortBy: 'episodeNumber', sortDir: 'asc' }
+      );
+      episodes.push(...(response.items ?? []));
+      totalPages = response.totalPages ?? 1;
+      page += 1;
+    } while (page <= totalPages);
+    return episodes;
   },
 };
