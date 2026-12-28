@@ -18,6 +18,7 @@ import {
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { Avatar } from "../ui/Avatar";
+import { GenreIcon } from "../ui/GenreIcon";
 import { useAuthModal } from "../../modules/auth/context/AuthModalContext";
 import { authService } from "../../modules/auth/services/authService";
 import { subscribeAuthChanged } from "../../utils/authEvents";
@@ -57,6 +58,36 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { openLogin } = useAuthModal();
+
+  const currentMovieType =
+    location.pathname === ROUTES.MOVIES
+      ? new URLSearchParams(location.search).get("type")?.toUpperCase() ?? null
+      : null;
+
+  const primaryNavItems = [
+    {
+      label: "Trang Chủ",
+      to: ROUTES.ROOT,
+      isActive: location.pathname === ROUTES.ROOT,
+    },
+    {
+      label: "Phim Lẻ",
+      to: "/movies?type=SINGLE",
+      isActive: currentMovieType === "SINGLE",
+    },
+    {
+      label: "Phim Bộ",
+      to: "/movies?type=SERIES",
+      isActive: currentMovieType === "SERIES",
+    },
+  ];
+
+  const getPrimaryNavClass = (isActive: boolean) =>
+    `group relative px-3.5 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 ease-out active:translate-y-0 ${
+      isActive
+        ? "text-[#00A6FF] dark:text-[#00F0FF] bg-blue-50/80 dark:bg-[#00F0FF]/10 border-blue-200 dark:border-[#00F0FF]/35 shadow-xs dark:shadow-[0_0_12px_rgba(0,240,255,0.25)] hover:bg-blue-100/80 dark:hover:bg-[#00F0FF]/15 hover:border-blue-300 dark:hover:border-[#00F0FF]/55 hover:shadow-[0_0_16px_rgba(0,166,255,0.22)] dark:hover:shadow-[0_0_18px_rgba(0,240,255,0.4)] hover:-translate-y-0.5"
+        : "text-slate-600 dark:text-slate-300 border-transparent hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:bg-blue-50/70 dark:hover:bg-[#00F0FF]/10 hover:border-blue-200/80 dark:hover:border-[#00F0FF]/35 hover:shadow-[0_0_12px_rgba(0,166,255,0.16)] dark:hover:shadow-[0_0_14px_rgba(0,240,255,0.25)] hover:-translate-y-0.5"
+    }`;
 
   const loadGenres = () => {
     setGenresLoading(true);
@@ -201,66 +232,26 @@ export const Header: React.FC = () => {
 
           {/* Cụm 2: Desktop Navigation Links (Kèm Floating Active Neon Pill) */}
           <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2">
-            <NavLink
-              to={ROUTES.ROOT}
-              end
-              className={({ isActive }) =>
-                `relative px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                  isActive
-                    ? "text-[#00A6FF] dark:text-[#00F0FF] bg-blue-50/80 dark:bg-[#00F0FF]/10 border border-blue-200 dark:border-[#00F0FF]/35 shadow-xs dark:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-white/5"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span>Trang Chủ</span>
-                  {isActive && (
-                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-[#00F0FF] rounded-full shadow-[0_0_6px_#00F0FF]" />
-                  )}
-                </>
-              )}
-            </NavLink>
-
-            <NavLink
-              to="/movies?type=SINGLE"
-              className={({ isActive }) =>
-                `relative px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                  isActive
-                    ? "text-[#00A6FF] dark:text-[#00F0FF] bg-blue-50/80 dark:bg-[#00F0FF]/10 border border-blue-200 dark:border-[#00F0FF]/35 shadow-xs dark:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-white/5"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span>Phim Lẻ</span>
-                  {isActive && (
-                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-[#00F0FF] rounded-full shadow-[0_0_6px_#00F0FF]" />
-                  )}
-                </>
-              )}
-            </NavLink>
-
-            <NavLink
-              to="/movies?type=SERIES"
-              className={({ isActive }) =>
-                `relative px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                  isActive
-                    ? "text-[#00A6FF] dark:text-[#00F0FF] bg-blue-50/80 dark:bg-[#00F0FF]/10 border border-blue-200 dark:border-[#00F0FF]/35 shadow-xs dark:shadow-[0_0_12px_rgba(0,240,255,0.25)]"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-white/5"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span>Phim Bộ</span>
-                  {isActive && (
-                    <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-[2px] bg-[#00F0FF] rounded-full shadow-[0_0_6px_#00F0FF]" />
-                  )}
-                </>
-              )}
-            </NavLink>
+            {primaryNavItems.map(({ label, to, isActive }) => (
+              <Link
+                key={to}
+                to={to}
+                aria-current={isActive ? "page" : undefined}
+                className={getPrimaryNavClass(isActive)}
+              >
+                <span className="transition-[text-shadow] duration-200 dark:group-hover:[text-shadow:0_0_10px_rgba(0,240,255,0.45)]">
+                  {label}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-0.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-[#00A6FF] dark:bg-[#00F0FF] shadow-[0_0_6px_rgba(0,166,255,0.7)] dark:shadow-[0_0_8px_#00F0FF] transition-all duration-200 ease-out ${
+                    isActive
+                      ? "w-5 opacity-100"
+                      : "w-0 opacity-0 group-hover:w-5 group-hover:opacity-100"
+                  }`}
+                />
+              </Link>
+            ))}
 
             {/* Thể Loại Dropdown */}
             <div className="relative" ref={genresDropdownRef}>
@@ -284,7 +275,7 @@ export const Header: React.FC = () => {
 
               {/* Menu Thả Kính Mờ */}
               {isGenresOpen && (
-                <div className="absolute top-full left-0 mt-2 w-72 rounded-2xl bg-white/95 dark:bg-[#0d1224]/95 backdrop-blur-2xl border border-slate-200 dark:border-[#162038] shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute top-full left-0 mt-2 w-80 rounded-2xl bg-white/95 dark:bg-[#0d1224]/95 backdrop-blur-2xl border border-slate-200 dark:border-[#162038] shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                   {genresLoading && <p role="status" className="col-span-2 p-3 text-sm text-slate-600 dark:text-slate-300">Đang tải thể loại…</p>}
                   {genresError && <button type="button" onClick={loadGenres} className="col-span-2 p-3 text-left text-sm text-rose-600 dark:text-rose-300">Không tải được thể loại. Thử lại</button>}
                   {!genresLoading && !genresError && genres.length === 0 && <p className="col-span-2 p-3 text-sm text-slate-600 dark:text-slate-300">Chưa có thể loại phim.</p>}
@@ -296,11 +287,14 @@ export const Header: React.FC = () => {
                         setIsGenresOpen(false);
                         navigate(`/movies?genreId=${encodeURIComponent(g.id)}`);
                       }}
-                      className="text-left min-h-11 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-all group cursor-pointer"
+                      className="flex items-center gap-2.5 text-left min-h-11 px-2.5 py-2 rounded-xl border border-transparent hover:bg-blue-50/80 dark:hover:bg-[#00F0FF]/10 hover:border-blue-200/70 dark:hover:border-[#00F0FF]/30 transition-all group cursor-pointer"
                     >
-                      <div className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-[#00F0FF]">
-                        #{g.name}
-                      </div>
+                      <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 group-hover:bg-blue-100 dark:group-hover:bg-[#00F0FF]/15 text-[#00A6FF] dark:text-[#00F0FF] flex items-center justify-center shrink-0 transition-colors">
+                        <GenreIcon icon={g.icon} size={15} />
+                      </span>
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-[#00A6FF] dark:group-hover:text-[#00F0FF] leading-tight line-clamp-2 transition-colors">
+                        {g.name}
+                      </span>
                     </button>
                   ))}
                 </div>

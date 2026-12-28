@@ -165,13 +165,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* Ảnh nền giữ nguyên kích thước khung 100% sắc nét, tỷ lệ chuẩn không phóng to hay crop méo */}
           <div className="absolute inset-0 z-0 overflow-hidden">
             <img
-              src="https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=1200&auto=format&fit=crop"
-              alt="Cyberpunk Cinema"
-              className="w-full h-full object-cover object-center opacity-40 scale-105"
+              src="/auth-bg.jpg"
+              alt="FUSEFLIX Cyberpunk Cinema"
+              className="w-full h-full object-cover object-center opacity-70 scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070913] via-[#070913]/70 to-transparent" />
-            <div className="absolute inset-0 bg-linear-to-br from-[#9D00FF]/30 via-transparent to-[#00F0FF]/30" />
-            <div className="absolute bottom-0 inset-x-0 h-36 bg-[radial-gradient(#00F0FF_1px,transparent_1px)] [background-size:20px_20px] opacity-20 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070913]/95 via-[#070913]/50 to-[#070913]/35" />
+            <div className="absolute inset-0 bg-linear-to-br from-[#9D00FF]/20 via-transparent to-[#00F0FF]/20" />
+            <div className="absolute bottom-0 inset-x-0 h-36 bg-[radial-gradient(#00F0FF_1px,transparent_1px)] [background-size:20px_20px] opacity-15 pointer-events-none" />
           </div>
 
           {/* Nội dung bên trong tấm ảnh: Mờ dần rồi hiện lại (Fade-out -> Fade-in) khi đổi mode */}

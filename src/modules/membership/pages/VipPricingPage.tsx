@@ -185,13 +185,6 @@ export const VipPricingPage: React.FC = () => {
     }
   };
 
-  const bestValueSlug =
-    plans.length > 0
-      ? plans.reduce((best, plan) =>
-          plan.price / plan.durationDays < best.price / best.durationDays ? plan : best
-        ).slug
-      : null;
-
   const isExpired = secondsLeft <= 0;
 
   return (
@@ -237,40 +230,47 @@ export const VipPricingPage: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          {/* Nền sáng neon cyberpunk dịu nhẹ phía sau cụm thẻ */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-4 -inset-y-6 -z-10 rounded-[2.5rem] bg-linear-to-r from-[#00A6FF]/10 via-[#9D00FF]/10 to-[#E100FF]/10 dark:from-[#00F0FF]/10 dark:via-[#9D00FF]/12 dark:to-[#E100FF]/10 blur-3xl"
+          />
+
           {plans.map((plan) => {
-            const isPopular = plan.slug === bestValueSlug;
             const features = buildFeatures(plan);
+            const isPaying = payingSlug === plan.slug;
+            const isDisabled = payingSlug !== null && payingSlug !== plan.slug;
             return (
               <div
                 key={plan.id}
-                className={`rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 relative ${
-                  isPopular
-                    ? 'bg-linear-to-b from-purple-50/80 via-white to-amber-50/60 dark:from-[#1b1236] dark:to-[#0d1224] border-2 border-amber-400 dark:border-[#FFEE00] shadow-xl dark:shadow-[0_0_35px_rgba(255,238,0,0.25)] scale-100 md:scale-105 z-10'
-                    : 'bg-white dark:bg-[#0d1224] border border-slate-200 dark:border-[#162038] hover:border-[#00A6FF] dark:hover:border-[#00F0FF]/40 shadow-sm'
-                }`}
+                className="group relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 ease-out border-2 bg-linear-to-br from-cyan-100/90 via-fuchsia-50/95 to-indigo-100/90 border-cyan-300/80 shadow-[0_10px_30px_rgba(0,166,255,0.14)] hover:from-amber-50 hover:via-yellow-50/95 hover:to-fuchsia-50/90 hover:border-amber-400 hover:shadow-[0_12px_36px_rgba(245,158,11,0.3)] dark:from-[#0b1f3a] dark:via-[#1a0f33] dark:to-[#240a33] dark:border-[#00F0FF]/45 dark:shadow-[0_0_26px_rgba(0,240,255,0.16),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:from-[#261e0c] dark:hover:via-[#1a0f33] dark:hover:to-[#13182e] dark:hover:border-[#FFEE00] dark:hover:shadow-[0_0_38px_rgba(255,238,0,0.32)] hover:-translate-y-1 md:hover:scale-[1.03] hover:z-10"
               >
-                {isPopular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#FFEE00] text-black font-black text-[11px] px-3.5 py-1 rounded-full uppercase tracking-wider shadow-[0_0_12px_#FFEE00]">
-                    Phổ Biến Nhất
-                  </div>
-                )}
+                {/* Quầng sáng cyberpunk góc thẻ */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-[#00A6FF]/22 dark:bg-[#00F0FF]/20 blur-3xl transition-colors duration-300 group-hover:bg-amber-400/28 dark:group-hover:bg-[#FFEE00]/24"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-[#E100FF]/18 dark:bg-[#E100FF]/20 blur-3xl transition-colors duration-300 group-hover:bg-yellow-300/26 dark:group-hover:bg-amber-400/18"
+                />
 
-                <div className="space-y-4">
+                <div className="space-y-4 relative z-10">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                       {plan.name}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                       {plan.description || 'Trải nghiệm xem phim chất lượng cao trên mọi thiết bị'}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-200 dark:border-[#162038]">
-                    <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
+                  <div className="pt-3 border-t border-cyan-300/60 dark:border-[#00F0FF]/25 group-hover:border-amber-300/80 dark:group-hover:border-[#FFEE00]/40 transition-colors duration-300">
+                    <div className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-linear-to-r from-[#0077CC] via-[#7B00CC] to-[#C800DF] dark:from-[#00F0FF] dark:via-white dark:to-[#E100FF] group-hover:from-amber-600 group-hover:via-amber-500 group-hover:to-orange-500 dark:group-hover:from-[#FFEE00] dark:group-hover:via-[#FFEE00] dark:group-hover:to-amber-300 transition-all duration-300">
                       {formatVnd(plan.price)}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       Thời hạn: {plan.durationDays} ngày
                     </div>
                   </div>
@@ -280,15 +280,11 @@ export const VipPricingPage: React.FC = () => {
                     {features.map((feature, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300"
+                        className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-200"
                       >
                         <Check
                           size={16}
-                          className={
-                            isPopular
-                              ? 'text-amber-500 dark:text-[#FFEE00] shrink-0'
-                              : 'text-[#00A6FF] dark:text-[#00F0FF] shrink-0'
-                          }
+                          className="text-[#00A6FF] dark:text-[#00F0FF] group-hover:text-amber-500 dark:group-hover:text-[#FFEE00] shrink-0 transition-colors duration-300"
                         />
                         <span>{feature}</span>
                       </li>
@@ -297,15 +293,17 @@ export const VipPricingPage: React.FC = () => {
                 </div>
 
                 <div className="pt-8 relative z-20">
-                  <Button
-                    variant={isPopular ? 'glow' : 'secondary'}
-                    className="w-full"
-                    isLoading={payingSlug === plan.slug}
-                    disabled={payingSlug !== null && payingSlug !== plan.slug}
+                  <button
+                    type="button"
+                    disabled={isDisabled || isPaying}
                     onClick={() => handleOpenPay(plan)}
+                    className="w-full inline-flex items-center justify-center gap-2 text-sm px-4 py-2.5 rounded-xl font-black uppercase tracking-wider cursor-pointer select-none transition-all duration-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white bg-linear-to-r from-[#00A6FF] via-[#7C3AED] to-[#E100FF] shadow-[0_6px_18px_rgba(124,58,237,0.28)] dark:text-[#070913] dark:from-[#00F0FF] dark:via-[#00A6FF] dark:to-[#9D00FF] dark:shadow-[0_0_18px_rgba(0,240,255,0.32)] group-hover:text-[#070913] group-hover:from-[#FFEE00] group-hover:via-[#FFEE00] group-hover:to-amber-300 group-hover:shadow-[0_0_24px_rgba(255,238,0,0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00A6FF] dark:focus-visible:outline-[#00F0FF]"
                   >
+                    {isPaying && (
+                      <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    )}
                     Chọn Gói Này
-                  </Button>
+                  </button>
                 </div>
               </div>
             );

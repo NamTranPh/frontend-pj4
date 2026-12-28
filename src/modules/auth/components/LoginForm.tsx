@@ -49,7 +49,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <span className="w-2 h-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]" />
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Chào mừng bạn trở lại với hệ thống CYBERFLIX
+            Chào mừng bạn trở lại với hệ thống FUSEFLIX
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
         {/* Switcher to Register */}
         <div className="text-center text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-200 dark:border-[#162038]">
-          Chưa có tài khoản CYBERFLIX?{' '}
+          Chưa có tài khoản FUSEFLIX?{' '}
           <button
             type="button"
             onClick={onSwitchToRegister}

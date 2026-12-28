@@ -177,7 +177,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
 
         {/* Switcher to Login */}
         <div className="text-center text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-[#162038]">
-          Đã có tài khoản CYBERFLIX?{' '}
+          Đã có tài khoản FUSEFLIX?{' '}
           <button
             type="button"
             onClick={onSwitchToLogin}

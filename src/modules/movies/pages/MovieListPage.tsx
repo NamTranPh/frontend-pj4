@@ -144,6 +144,9 @@ export const MovieListPage: React.FC = () => {
     ([key, value]) => key !== "page" && key !== "search" && Boolean(value) && filterLabels[key],
   );
 
+  const normalizedType = selectedType.toUpperCase();
+  const isTypedMoviePage = normalizedType === 'SINGLE' || normalizedType === 'SERIES';
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Tiêu đề trang */}
@@ -170,13 +173,15 @@ export const MovieListPage: React.FC = () => {
       </div>
 
       {/* Bộ lọc HUD */}
-      <MovieFilterBar
-        genres={genres}
-        selectedGenreId={selectedGenreId}
-        onSelectGenreId={handleSelectGenreId}
-        selectedType={selectedType}
-        onSelectType={handleSelectType}
-      />
+      {!isTypedMoviePage && (
+        <MovieFilterBar
+          genres={genres}
+          selectedGenreId={selectedGenreId}
+          onSelectGenreId={handleSelectGenreId}
+          selectedType={selectedType}
+          onSelectType={handleSelectType}
+        />
+      )}
       {genresError && <div role="alert" className="text-sm text-rose-600 dark:text-rose-300">Không tải được thể loại. <button type="button" onClick={loadGenres} className="font-semibold underline">Thử lại</button></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Bộ lọc phim">
         {([

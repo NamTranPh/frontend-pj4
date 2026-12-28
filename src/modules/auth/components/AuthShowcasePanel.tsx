@@ -16,7 +16,7 @@ export const DesktopShowcaseLeft: React.FC<{ mode: AuthMode }> = ({ mode }) => {
             </div>
           </div>
           <span className="text-sm font-black tracking-wider text-white">
-            CYBER<span className="text-[#00F0FF]">FLIX</span>
+            FUSE<span className="text-[#00F0FF]">FLIX</span>
           </span>
         </div>
 
@@ -36,7 +36,7 @@ export const DesktopShowcaseLeft: React.FC<{ mode: AuthMode }> = ({ mode }) => {
         </div>
 
         <h3 className="text-2xl font-black uppercase tracking-tight text-transparent bg-clip-text bg-linear-to-r from-white via-slate-100 to-[#00F0FF] leading-snug drop-shadow-[0_0_15px_rgba(0,240,255,0.4)]">
-          {isVerify ? 'KÍCH HOẠT QUYỀN TRUY CẬP ĐIỆN ẢNH' : 'MỞ KHÓA THẾ GIỚI ĐIỆN ẢNH CYBERFLIX'}
+          {isVerify ? 'KÍCH HOẠT QUYỀN TRUY CẬP ĐIỆN ẢNH' : 'MỞ KHÓA THẾ GIỚI ĐIỆN ẢNH FUSEFLIX'}
         </h3>
 
         <p className="text-xs text-slate-300 leading-relaxed opacity-90">
@@ -73,13 +73,13 @@ export const DesktopShowcaseRight: React.FC<{ mode: AuthMode }> = ({ mode }) => 
             </div>
           </div>
           <span className="text-sm font-black tracking-wider text-white">
-            CYBER<span className="text-[#00F0FF]">FLIX</span>
+            FUSE<span className="text-[#00F0FF]">FLIX</span>
           </span>
         </div>
 
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] font-bold uppercase tracking-wider text-slate-200">
-          {isForgot ? <Shield size={14} className="text-[#00F0FF]" /> : <Zap size={14} className="text-[#00F0FF]" />}
-          <span>{isForgot ? 'Bảo Mật Đa Tầng' : 'Tốc Độ Cao 60 FPS'}</span>
+          {isForgot ? <Shield size={14} className="text-[#00F0FF]" /> : <Sparkles size={14} className="text-[#FFEE00]" />}
+          <span>{isForgot ? 'Bảo Mật Đa Tầng' : 'Chất Lượng 4K HDR'}</span>
         </div>
       </div>
 
@@ -88,28 +88,28 @@ export const DesktopShowcaseRight: React.FC<{ mode: AuthMode }> = ({ mode }) => 
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#00F0FF] animate-ping" />
           <span className="text-[10px] font-mono font-bold tracking-widest text-[#00F0FF] uppercase">
-            {isForgot ? 'KHÔI PHỤC TRUY CẬP' : 'CHÀO MỪNG TRỞ LẠI'}
+            {isForgot ? 'KHÔI PHỤC TRUY CẬP' : 'TRẢI NGHIỆM ĐIỆN ẢNH'}
           </span>
         </div>
 
         <h3 className="text-2xl font-black uppercase tracking-tight text-transparent bg-clip-text bg-linear-to-r from-white via-slate-100 to-[#00F0FF] leading-snug drop-shadow-[0_0_15px_rgba(0,240,255,0.4)]">
-          {isForgot ? 'KHÔI PHỤC TRUY CẬP AN TOÀN TUYỆT ĐỐI' : 'TIẾP TỤC HÀNH TRÌNH STREAMING ĐỈNH CAO'}
+          {isForgot ? 'KHÔI PHỤC TRUY CẬP AN TOÀN TUYỆT ĐỐI' : 'KHO PHIM SẮC NÉT CHUẨN RẠP TẠI NHÀ'}
         </h3>
 
-        <p className="text-xs text-slate-300 leading-relaxed opacity-90">
+        <p className="text-xs text-slate-200 leading-relaxed drop-shadow-sm">
           {isForgot
             ? 'Hệ thống gửi mã xác minh tức thì qua dịch vụ email bảo mật cao. Khôi phục quyền truy cập chỉ trong vài bước.'
-            : 'Đồng bộ lịch sử xem, tiếp tục xem từ giây cuối cùng trên mọi thiết bị và tận hưởng kho phim rạp độc quyền.'}
+            : 'Cung cấp hàng ngàn bộ phim chiếu rạp và series hấp dẫn với độ nét cao 4K Ultra HD, âm thanh sống động và đường truyền mượt mà.'}
         </p>
 
-        <div className="pt-2 flex items-center gap-3 text-[11px] text-slate-400 font-medium">
+        <div className="pt-2 flex items-center gap-3 text-[11px] text-slate-200 font-medium drop-shadow-sm">
           <span className="flex items-center gap-1">
             <Sparkles size={12} className="text-[#FFEE00]" /> 4K Ultra HD
           </span>
           <span>•</span>
-          <span>Đồng Bộ Tiến Độ</span>
+          <span>Âm Thanh Sống Động</span>
           <span>•</span>
-          <span>Gói VIP Rạp Phim</span>
+          <span>Phát Mượt 60 FPS</span>
         </div>
       </div>
     </div>
@@ -151,9 +151,9 @@ export const MobileHeaderBanner: React.FC<{ mode: AuthMode }> = ({ mode }) => {
       case 'login':
       default:
         return {
-          tag: 'CHÀO MỪNG TRỞ LẠI',
-          title: 'ĐĂNG NHẬP CYBERFLIX',
-          badge: 'Thành Viên',
+          tag: 'TRẢI NGHIỆM ĐIỆN ẢNH',
+          title: 'ĐĂNG NHẬP FUSEFLIX',
+          badge: '4K Ultra HD',
           icon: <Zap size={13} className="text-[#00F0FF]" />,
         };
     }
@@ -166,11 +166,11 @@ export const MobileHeaderBanner: React.FC<{ mode: AuthMode }> = ({ mode }) => {
       {/* Background Image & Synthwave Grid */}
       <div className="absolute inset-0 z-0">
         <img
-          src="https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=800&auto=format&fit=crop"
-          alt="Cyberpunk Cinema"
-          className="w-full h-full object-cover object-center opacity-40 scale-105"
+          src="/auth-bg.jpg"
+          alt="FUSEFLIX Cyberpunk Cinema"
+          className="w-full h-full object-cover object-center opacity-65 scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070913] via-[#070913]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070913]/95 via-[#070913]/50 to-[#070913]/30" />
         <div className="absolute inset-0 bg-linear-to-br from-[#9D00FF]/35 via-transparent to-[#00F0FF]/30" />
         <div className="absolute bottom-0 inset-x-0 h-16 bg-[radial-gradient(#00F0FF_1px,transparent_1px)] [background-size:16px_16px] opacity-25 pointer-events-none" />
       </div>
@@ -184,7 +184,7 @@ export const MobileHeaderBanner: React.FC<{ mode: AuthMode }> = ({ mode }) => {
             </div>
           </div>
           <span className="text-xs font-black tracking-wider text-white">
-            CYBER<span className="text-[#00F0FF]">FLIX</span>
+            FUSE<span className="text-[#00F0FF]">FLIX</span>
           </span>
         </div>
 
