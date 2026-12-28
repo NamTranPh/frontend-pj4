@@ -5,6 +5,7 @@ import { showToast } from '../../../utils/alert';
 import { formatVnd } from '../../../utils/format';
 import { useAuthModal } from '../../auth/context/AuthModalContext';
 import { getFriendlyErrorMessage } from '../../auth/services/authService';
+import { notifyProfileChanged } from '../../../utils/profileEvents';
 import { CyberMascotCompanion } from '../components/CyberMascotCompanion';
 import { membershipService } from '../services/membershipService';
 import { paymentService } from '../../payment/services/paymentService';
@@ -101,16 +102,19 @@ export const VipPricingPage: React.FC = () => {
       return;
     }
     let active = true;
+    let completedHandled = false;
 
     const poll = async () => {
       try {
-        const latest = await paymentService.getStatus(order.transactionCode);
+        const latest = await paymentService.syncStatus(order.transactionCode);
         if (!active) {
           return;
         }
         setOrderStatus(latest.status);
-        if (latest.status === 'COMPLETED') {
+        if (latest.status === 'COMPLETED' && !completedHandled) {
+          completedHandled = true;
           setOrder(latest);
+          notifyProfileChanged();
           showToast.success('Thanh toán thành công! Bạn đã được kích hoạt VIP.');
           closeModal();
         } else if (
@@ -129,6 +133,7 @@ export const VipPricingPage: React.FC = () => {
       }
     };
 
+    void poll();
     pollRef.current = window.setInterval(poll, 3000);
     return () => {
       active = false;

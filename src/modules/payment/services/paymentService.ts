@@ -15,6 +15,12 @@ export const paymentService = {
     );
   },
 
+  async syncStatus(transactionCode: string): Promise<PaymentOrderResult> {
+    return fetchClient.post<PaymentOrderResult>(
+      `/payments/${encodeURIComponent(transactionCode)}/sync`
+    );
+  },
+
   async cancel(transactionCode: string): Promise<PaymentOrderResult> {
     return fetchClient.post<PaymentOrderResult>(
       `/payments/${encodeURIComponent(transactionCode)}/cancel`
