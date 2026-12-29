@@ -16,6 +16,7 @@ import {
   Film,
   ChevronDown,
   ChevronUp,
+  Flag,
 } from "lucide-react";
 import { movieService } from "../../movies/services/movieService";
 import { Movie } from "../../movies/types/movie.types";
@@ -453,7 +454,7 @@ export const WatchPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void handleToggleFavorite()}
@@ -474,6 +475,17 @@ export const WatchPage: React.FC = () => {
                 >
                   <Share2 size={17} aria-hidden="true" />
                   Chia sẻ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isAuthenticated) openLogin();
+                    else setReportOpen(true);
+                  }}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-amber-500 dark:border-[#24304a] dark:text-slate-200 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/10 dark:hover:text-amber-300"
+                >
+                  <Flag size={17} aria-hidden="true" />
+                  Báo lỗi
                 </button>
               </div>
             </div>
