@@ -11,6 +11,7 @@ import type { WatchHistoryDto } from '../types/history.types';
 import { ApiError } from '../../../api/fetchClient';
 import { useAuthModal } from '../../auth/context/AuthModalContext';
 import { subscribeAuthChanged } from '../../../utils/authEvents';
+import { clampProgress } from '../../../utils/moviePresentation';
 
 const formatDuration = (seconds: number): string => {
   const m = Math.floor(seconds / 60);
@@ -156,11 +157,8 @@ export const HistoryPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {historyItems.map((item) => {
-            const progressPercent = Math.min(
-              100,
-              Math.max(0, Math.round((item.lastPosition / item.totalDuration) * 100))
-            );
-            const isCompleted = progressPercent >= 95;
+            const progressPercent = clampProgress(item.progress);
+            const isCompleted = item.isCompleted === true;
 
             return (
               <div
@@ -170,7 +168,7 @@ export const HistoryPage: React.FC = () => {
                 {/* Khung Poster / Thumbnail 16:9 */}
                 <div className="relative aspect-16/9 w-full overflow-hidden bg-black">
                   <img
-                    src={item.backdropUrl || item.posterUrl}
+                    src={item.posterUrl}
                     alt={item.movieTitle}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
@@ -213,10 +211,10 @@ export const HistoryPage: React.FC = () => {
                   </button>
 
                   {/* THANH TIẾN TRÌNH XEM DỞ NEON CYAN #00F0FF */}
-                  <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-900/80">
+                  <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-900/80" role="progressbar" aria-label={`Tiến độ xem ${item.movieTitle}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPercent}>
                     <div
                       style={{ width: `${progressPercent}%` }}
-                      className="h-full bg-linear-to-r from-[#00A6FF] to-[#00F0FF] shadow-[0_0_10px_rgba(0,240,255,0.9)] transition-all duration-300"
+                      className="watch-progress-fill h-full transition-all duration-300"
                     />
                   </div>
                 </div>
@@ -230,7 +228,7 @@ export const HistoryPage: React.FC = () => {
                     <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-1.5">
                       <span className="flex items-center gap-1 font-mono text-[11px] text-[#00A6FF] dark:text-[#00F0FF]">
                         <Clock size={12} />
-                        {formatDuration(item.lastPosition)} / {formatDuration(item.totalDuration)} ({progressPercent}%)
+                        {formatDuration(item.lastPosition)} / {formatDuration(item.totalDuration)} ({progressPercent.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%)
                       </span>
                       <span className="text-[11px] text-slate-400">{new Date(item.watchedAt).toLocaleString('vi-VN')}</span>
                     </div>

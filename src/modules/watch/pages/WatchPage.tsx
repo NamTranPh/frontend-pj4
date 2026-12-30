@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronUp,
   Flag,
+  Crown,
 } from "lucide-react";
 import { movieService } from "../../movies/services/movieService";
 import { Movie } from "../../movies/types/movie.types";
@@ -404,7 +405,7 @@ export const WatchPage: React.FC = () => {
                   <Badge variant="type">
                     {isSeries ? "Phim bộ" : "Phim lẻ"}
                   </Badge>
-                  {movie.isVip && <Badge variant="vip">Dành cho VIP</Badge>}
+                  {movie.isVip && <span aria-label="Phim dành cho thành viên" className="inline-flex items-center rounded-full bg-amber-400 px-2 py-1 text-slate-950"><Crown size={16} aria-hidden="true" /></span>}
                 </div>
                 <h1
                   id="watch-movie-title"

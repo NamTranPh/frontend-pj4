@@ -102,11 +102,14 @@ export interface Movie {
   movieType: MovieType;
   ageRating: AgeRating;
   quality: VideoQuality;
+  videoQualities: VideoQuality[];
   releaseYear: number;
   durationMinutes?: number;
   totalEpisodes?: number;
   currentEpisode?: number;
   rating: number;
+  ratingCount?: number;
+  audioTracks: string[];
   viewsCount?: number;
   genres: string[];
   genreIds: string[];
@@ -125,7 +128,7 @@ export interface FeaturedMovies {
 
 const QUALITY_ORDER: VideoQuality[] = ["FOUR_K", "FULL_HD", "HD"];
 
-function normalizeQualities(
+export function normalizeVideoQualities(
   input: VideoQuality[] | string | undefined,
 ): VideoQuality[] {
   if (!input) return [];
@@ -144,7 +147,7 @@ function pickQuality(qualities: VideoQuality[]): VideoQuality {
 
 /** Chuyển DTO của backend sang view model dùng trong UI. */
 export function mapMovie(dto: MovieDto): Movie {
-  const qualities = normalizeQualities(dto.videoQualities);
+  const qualities = normalizeVideoQualities(dto.videoQualities);
 
   return {
     id: dto.id,
@@ -158,10 +161,15 @@ export function mapMovie(dto: MovieDto): Movie {
     movieType: dto.movieType,
     ageRating: dto.ageRating,
     quality: pickQuality(qualities),
+    videoQualities: qualities.length > 0 ? qualities : ["HD"],
     releaseYear: dto.releaseYear ?? 0,
     durationMinutes: durationSecondsToMinutes(dto.duration),
     totalEpisodes: dto.totalEpisodes,
     rating: dto.rating != null ? Number(dto.rating) : 0,
+    ratingCount: dto.ratingCount,
+    audioTracks: Array.isArray(dto.audioTracks)
+      ? dto.audioTracks
+      : dto.audioTracks?.split(",").map((track) => track.trim()).filter(Boolean) ?? [],
     viewsCount: dto.viewCount,
     genres: dto.genres?.map((genre) => genre.name) ?? [],
     genreIds: dto.genres?.map((genre) => genre.id) ?? [],

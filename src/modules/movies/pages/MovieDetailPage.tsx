@@ -14,6 +14,7 @@ import {
   User,
   Sparkles,
   Layers,
+  Crown,
 } from "lucide-react";
 import { movieService } from "../services/movieService";
 import { Movie } from "../types/movie.types";
@@ -239,9 +240,7 @@ export const MovieDetailPage: React.FC = () => {
               />
               {movie.isVip && (
                 <div className="absolute top-3 left-3 z-10">
-                  <Badge variant="vip" className="font-black shadow-md">
-                    VIP EXCLUSIVE
-                  </Badge>
+                  <span aria-label="Phim dành cho thành viên" className="inline-flex items-center rounded-full bg-amber-400 px-2 py-1 text-slate-950 shadow-md"><Crown size={16} aria-hidden="true" /></span>
                 </div>
               )}
             </div>
@@ -276,9 +275,15 @@ export const MovieDetailPage: React.FC = () => {
           <div className="md:col-span-8 lg:col-span-9 space-y-6">
             {/* Badges Phân Loại & Đánh Giá */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <Badge variant="quality" className="font-black">
-                {movie.quality === "FOUR_K" ? "4K Ultra HD" : movie.quality}
-              </Badge>
+              {movie.videoQualities.map((quality) => (
+                <Badge key={quality} variant="quality" className="font-black">
+                  {quality === "FOUR_K"
+                    ? "4K Ultra HD"
+                    : quality === "FULL_HD"
+                      ? "Full HD"
+                      : "HD"}
+                </Badge>
+              ))}
               <Badge variant="type">
                 {movie.movieType === "SINGLE"
                   ? "Phim Lẻ Chiếu Rạp"

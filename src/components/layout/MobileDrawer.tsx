@@ -94,7 +94,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className={`fixed inset-0 bg-black/65 dark:bg-[#070913]/75 backdrop-blur-xs z-50 transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 bg-black/65 dark:bg-[#070913]/75 backdrop-blur-xs z-50 transition-opacity duration-300 xl:hidden ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       />
@@ -104,7 +104,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
         ref={drawerRef}
         aria-label="Menu điều hướng di động"
         aria-hidden={!isOpen}
-        className={`fixed top-0 bottom-0 left-0 w-[86vw] max-w-sm sm:max-w-md bg-white/95 dark:bg-[#070913]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-[#162038] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-out md:hidden ${
+        className={`fixed top-0 bottom-0 left-0 w-[86vw] max-w-sm sm:max-w-md bg-white/95 dark:bg-[#070913]/95 backdrop-blur-2xl border-r border-slate-200 dark:border-[#162038] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-out xl:hidden ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

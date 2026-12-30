@@ -278,27 +278,27 @@ export const Header: React.FC = () => {
           className="absolute bottom-0 left-0 right-0 h-[1px] bg-linear-to-r from-transparent via-[#00F0FF]/35 to-transparent pointer-events-none"
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
+        <div className="site-container h-18 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-4">
           {/* Cụm 1: Brand Logo */}
           <Link
             to={ROUTES.ROOT}
-            className="flex items-center gap-2.5 group shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
           >
-            <div className="w-10 h-10">
+            <div className="w-9 h-9 sm:w-10 sm:h-10">
               <img
                 src="/logo.png"
                 alt="Logo"
                 className="object-contain group-hover:scale-105 transition-all"
               />
             </div>
-            <span className="text-2xl sm:text-xl font-black text-slate-900 dark:text-white tracking-wider">
+            <span className="text-xl font-black text-slate-900 dark:text-white tracking-wider">
               FUSE
               <span className="text-[#00A6FF] dark:text-[#00F0FF]">FLIX</span>
             </span>
           </Link>
 
           {/* Cụm 2: Desktop Navigation Links (Kèm Floating Active Neon Pill) */}
-          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2">
+          <nav className="hidden xl:flex items-center gap-1.5 xl:gap-2">
             {primaryNavItems.map(({ label, to, isActive }) => (
               <Link
                 key={to}
@@ -404,10 +404,10 @@ export const Header: React.FC = () => {
           </nav>
 
           {/* Cụm 3: Search Bar HUD + Theme Switcher + Auth Session */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
             <form
               onSubmit={handleSearchSubmit}
-              className="relative hidden sm:block w-44 md:w-56 lg:w-68 transition-all duration-300 focus-within:w-52 md:focus-within:w-64 lg:focus-within:w-76"
+              className="relative hidden min-w-0 w-[clamp(9rem,17vw,19rem)] sm:block"
             >
               <input
                 ref={searchInputRef}
@@ -445,7 +445,7 @@ export const Header: React.FC = () => {
             </button>
 
             {/* Nút Chuyển Đổi Theme Sáng / Tối */}
-            <ThemeToggle />
+            <div className="hidden sm:block"><ThemeToggle /></div>
 
             {isAuthenticated && (
               <div ref={notificationsRef} className="relative">
@@ -640,7 +640,7 @@ export const Header: React.FC = () => {
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Đóng menu" : "Mở menu điều hướng"}
-              className="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 active:scale-95 transition-all cursor-pointer"
+              className="xl:hidden w-11 h-11 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 active:scale-95 transition-all cursor-pointer"
             >
               {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
