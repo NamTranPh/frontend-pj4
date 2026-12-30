@@ -8,41 +8,39 @@ import { Film } from 'lucide-react';
 import { ApiError } from '../../../api/fetchClient';
 import { Button } from '../../../components/ui/Button';
 import { usePageMeta } from '../../../utils/usePageMeta';
+import { env } from '../../../config/env';
+import { ROUTES } from '../../../config/routes.config';
 
 export const MovieListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialType = searchParams.get('type') || '';
-  const initialSearch = searchParams.get('search') || '';
-  const initialGenreId = searchParams.get('genreId') || '';
+  const selectedType = searchParams.get('type') || '';
+  const currentSearch = searchParams.get('search') || '';
+  const selectedGenreId = searchParams.get('genreId') || '';
   const page = Math.max(1, Number(searchParams.get('page') || 1));
-  usePageMeta('Danh sách phim | FUSEFLIX', 'Tìm phim lẻ, phim bộ và lọc theo thể loại trên FUSEFLIX.', '/movies');
+  usePageMeta(`Danh sách phim | ${env.appName}`, `Tìm phim lẻ, phim bộ và lọc theo thể loại trên ${env.appName}.`, ROUTES.MOVIES);
 
-  const [selectedType, setSelectedType] = useState<string>(initialType);
-  const [selectedGenreId, setSelectedGenreId] = useState<string>(initialGenreId);
   const [genres, setGenres] = useState<GenreDto[]>([]);
   const [genresError, setGenresError] = useState(false);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalPages, setTotalPages] = useState(1);
   const [loadError, setLoadError] = useState(false);
-  const [searchDraft, setSearchDraft] = useState(initialSearch);
+  const [searchDraft, setSearchDraft] = useState(currentSearch);
 
   useEffect(() => {
-    setSelectedType(searchParams.get('type') || '');
-    setSelectedGenreId(searchParams.get('genreId') || '');
-    setSearchDraft(searchParams.get('search') || '');
-  }, [searchParams]);
+    setSearchDraft(currentSearch);
+  }, [currentSearch]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (searchDraft.trim() === (searchParams.get('search') || '')) return;
+      if (searchDraft.trim() === currentSearch) return;
       const next = new URLSearchParams(searchParams);
       if (searchDraft.trim()) next.set('search', searchDraft.trim()); else next.delete('search');
       next.delete('page');
       setSearchParams(next, { replace: true });
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [searchDraft]);
+  }, [searchDraft, currentSearch, searchParams, setSearchParams]);
 
   const loadGenres = () => { void movieService.getGenres().then((result) => { setGenres(result); setGenresError(false); }).catch(() => setGenresError(true)); };
   useEffect(() => { loadGenres(); }, []);
@@ -55,7 +53,7 @@ export const MovieListPage: React.FC = () => {
         const res = await movieService.getMovies({
           type: selectedType || undefined,
           genreId: selectedGenreId || undefined,
-          search: initialSearch || undefined,
+          search: currentSearch || undefined,
           year: Number(searchParams.get('year')) || undefined,
           country: searchParams.get('country') || undefined,
           ageRating: searchParams.get('ageRating') || undefined,
@@ -97,12 +95,10 @@ export const MovieListPage: React.FC = () => {
   };
 
   const handleSelectType = (type: string) => {
-    setSelectedType(type);
     updateParams({ type });
   };
 
   const handleSelectGenreId = (genreId: string) => {
-    setSelectedGenreId(genreId);
     updateParams({ genreId });
   };
 
@@ -144,6 +140,9 @@ export const MovieListPage: React.FC = () => {
     ([key, value]) => key !== "page" && key !== "search" && Boolean(value) && filterLabels[key],
   );
 
+  const normalizedType = selectedType.toUpperCase();
+  const isTypedMoviePage = normalizedType === 'SINGLE' || normalizedType === 'SERIES';
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Tiêu đề trang */}
@@ -158,9 +157,9 @@ export const MovieListPage: React.FC = () => {
           </p>
         </div>
 
-        {initialSearch && (
+        {currentSearch && (
           <div className="text-xs text-[#00A6FF] dark:text-[#00F0FF] bg-blue-50 dark:bg-[#00F0FF]/10 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-[#00F0FF]/30">
-            Kết quả tìm kiếm cho: &ldquo;<span className="font-bold">{initialSearch}</span>&rdquo;
+            Kết quả tìm kiếm cho: &ldquo;<span className="font-bold">{currentSearch}</span>&rdquo;
           </div>
         )}
         <label className="block w-full sm:w-80">
@@ -170,13 +169,15 @@ export const MovieListPage: React.FC = () => {
       </div>
 
       {/* Bộ lọc HUD */}
-      <MovieFilterBar
-        genres={genres}
-        selectedGenreId={selectedGenreId}
-        onSelectGenreId={handleSelectGenreId}
-        selectedType={selectedType}
-        onSelectType={handleSelectType}
-      />
+      {!isTypedMoviePage && (
+        <MovieFilterBar
+          genres={genres}
+          selectedGenreId={selectedGenreId}
+          onSelectGenreId={handleSelectGenreId}
+          selectedType={selectedType}
+          onSelectType={handleSelectType}
+        />
+      )}
       {genresError && <div role="alert" className="text-sm text-rose-600 dark:text-rose-300">Không tải được thể loại. <button type="button" onClick={loadGenres} className="font-semibold underline">Thử lại</button></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="Bộ lọc phim">
         {([

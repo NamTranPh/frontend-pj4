@@ -1,3 +1,5 @@
+import { ROUTES, routeTo } from "../../../config/routes.config";
+import { env } from "../../../config/env";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -41,9 +43,12 @@ export const MovieDetailPage: React.FC = () => {
   );
   const { openLogin } = useAuthModal();
   usePageMeta(
-    movie ? `${movie.title} | FUSEFLIX` : "Chi tiết phim | FUSEFLIX",
-    movie?.synopsis || "Thông tin phim, diễn viên và đánh giá trên FUSEFLIX.",
-    movie ? `/movies/${movie.slug}` : undefined,
+    movie
+      ? `${movie.title} | ${env.appName}`
+      : `Chi tiết phim | ${env.appName}`,
+    movie?.description ||
+      `Thông tin phim, diễn viên và đánh giá trên ${env.appName}.`,
+    movie ? routeTo.movie(movie.slug) : undefined,
   );
   useEffect(
     () =>
@@ -179,7 +184,7 @@ export const MovieDetailPage: React.FC = () => {
             Thử lại
           </Button>
         )}
-        <Link to="/movies">
+        <Link to={ROUTES.MOVIES}>
           <Button variant="primary" size="md">
             Quay lại kho phim
           </Button>
@@ -213,7 +218,7 @@ export const MovieDetailPage: React.FC = () => {
         {/* Nút Quay Lại Danh Sách (Touch Target >= 44px) */}
         <div className="absolute top-6 left-4 sm:left-8 z-20">
           <Link
-            to="/movies"
+            to={ROUTES.MOVIES}
             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-black/40 hover:bg-[#00F0FF]/20 text-slate-200 hover:text-[#00F0FF] border border-white/15 hover:border-[#00F0FF]/40 backdrop-blur-md text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
           >
             <ArrowLeft size={16} /> Quay lại danh sách
@@ -253,7 +258,7 @@ export const MovieDetailPage: React.FC = () => {
                 }`}
               >
                 <Heart size={16} className={isFavorite ? "fill-current" : ""} />
-                <span>{isFavorite ? "Đã Thích" : "Yêu Thích"}</span>
+                <span>Xem sau</span>
               </button>
 
               <button
@@ -343,7 +348,7 @@ export const MovieDetailPage: React.FC = () => {
 
             {/* Nút Xem Phim Ngay Lớn (Touch Target >= 48px) */}
             <div className="pt-2">
-              <Link to={`/watch/${movie.slug}`}>
+              <Link to={routeTo.watch(movie.slug)}>
                 <Button
                   size="lg"
                   variant="glow"
@@ -362,7 +367,7 @@ export const MovieDetailPage: React.FC = () => {
                 <span>Tóm Tắt Cốt Truyện</span>
               </h3>
               <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
-                {movie.synopsis}
+                {movie.description}
               </p>
             </div>
 

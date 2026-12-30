@@ -1,3 +1,4 @@
+import { routeTo } from '../../../config/routes.config';
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Clapperboard, Crown } from "lucide-react";
@@ -66,10 +67,10 @@ export function RelatedMoviesSection({ movie }: { movie: Movie }) {
           {items.map((item) => (
             <Link
               key={item.id}
-              to={`/movies/${item.slug}`}
-              className="group w-[min(82vw,320px)] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_0_0_1px_rgba(255,255,255,0.9),0_0_16px_rgba(255,255,255,0.7),0_8px_24px_rgba(15,23,42,0.12)] transition-shadow duration-300 hover:shadow-[0_0_0_1px_rgba(255,255,255,1),0_0_25px_rgba(255,255,255,0.95),0_12px_28px_rgba(15,23,42,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_0_18px_rgba(255,255,255,0.2)] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_0_28px_rgba(255,255,255,0.5)]"
+              to={routeTo.movie(item.slug)}
+              className="group block w-[min(72vw,260px)] shrink-0 snap-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 sm:w-[280px]"
             >
-              <span className="relative block aspect-video overflow-hidden rounded-2xl bg-slate-200 dark:bg-slate-900">
+              <span className="relative block aspect-video overflow-hidden rounded-2xl bg-slate-200 shadow-[0_0_0_1px_rgba(255,255,255,0.75),0_0_16px_rgba(255,255,255,0.45)] transition-shadow duration-300 group-hover:shadow-[0_0_0_1px_rgba(255,255,255,1),0_0_24px_rgba(255,255,255,0.7)] dark:bg-slate-900 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_0_16px_rgba(255,255,255,0.2)] dark:group-hover:shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_0_24px_rgba(255,255,255,0.4)]">
                 {item.backdropUrl || item.posterUrl ? (
                   <img
                     src={item.backdropUrl || item.posterUrl}

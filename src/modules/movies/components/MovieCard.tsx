@@ -1,3 +1,4 @@
+import { routeTo } from '../../../config/routes.config';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Play, Star, Heart, Film } from 'lucide-react';
@@ -42,7 +43,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', ini
     try {
       if (previous) await favoriteService.remove(movie.slug);
       else await favoriteService.add(movie.slug);
-      setShowToast(previous ? 'Đã xóa khỏi danh sách yêu thích.' : 'Đã lưu vào danh sách yêu thích.');
+      setShowToast(previous ? 'Đã xóa phim khỏi danh sách xem sau.' : 'Đã thêm phim vào danh sách xem sau.');
       window.setTimeout(() => setShowToast(null), 2200);
       invalidateFavoriteSlugs();
     } catch {
@@ -55,7 +56,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', ini
   const handleQuickPlay = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigate(`/watch/${movie.slug}`);
+    navigate(routeTo.watch(movie.slug));
   };
 
   // Chuẩn hóa tên chất lượng hiển thị
@@ -64,7 +65,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', ini
 
   return (
     <Link
-      to={`/movies/${movie.slug}`}
+      to={routeTo.movie(movie.slug)}
       className={`group rounded-2xl bg-white dark:bg-[#0d1224] border border-slate-200 dark:border-[#162038] hover:border-[#00A6FF]/60 dark:hover:border-[#00F0FF]/60 overflow-hidden transition-all duration-300 hover:-translate-y-1.5 shadow-sm hover:shadow-xl dark:hover:shadow-[0_8px_30px_rgba(0,240,255,0.22)] flex flex-col relative select-none ${className}`}
     >
       {/* Toast thông báo nhanh khi bấm yêu thích */}
@@ -111,7 +112,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', ini
           <button
             type="button"
             onClick={handleToggleFavorite}
-            aria-label={isFavorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
+            aria-label={isFavorited ? 'Xóa khỏi danh sách xem sau' : 'Lưu vào danh sách xem sau'}
             className={`w-7 h-7 rounded-lg flex items-center justify-center backdrop-blur-md transition-all active:scale-90 cursor-pointer ${
               isFavorited
                 ? 'bg-rose-500/25 text-rose-500 border border-rose-500/50 shadow-[0_0_10px_rgba(244,63,94,0.4)] opacity-100'

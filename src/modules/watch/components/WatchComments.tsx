@@ -5,7 +5,7 @@ import { Button } from '../../../components/ui/Button';
 import { accountService } from '../../account/services/accountService';
 import { showConfirmDialog, showToast } from '../../../utils/alert';
 import { commentService, type CommentDto } from '../services/commentService';
-import { ReportCommentDialog } from './ReportCommentDialog';
+import { ReportViolationDialog } from './ReportViolationDialog';
 
 interface WatchCommentsProps {
   movieSlug: string;
@@ -34,7 +34,7 @@ export function WatchComments({ movieSlug, isAuthenticated, openLogin }: WatchCo
   const [editingId, setEditingId] = useState<string | null>(null);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
-  const [reportingId, setReportingId] = useState<string | null>(null);
+  const [violationCommentId, setViolationCommentId] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -172,7 +172,9 @@ export function WatchComments({ movieSlug, isAuthenticated, openLogin }: WatchCo
                   {own ? <>
                     <button type="button" className="min-h-11 w-full rounded-lg px-3 text-left text-sm text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-white/10" onClick={(event) => { closeMenu(event); setEditingId(comment.id); setReplyingTo(null); setDraft(comment.content); }}>Chỉnh sửa</button>
                     <button type="button" disabled={busyCommentId === comment.id} className="min-h-11 w-full rounded-lg px-3 text-left text-sm text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-300 dark:hover:bg-rose-950/40" onClick={(event) => { closeMenu(event); void remove(comment); }}>Xóa bình luận</button>
-                  </> : <button type="button" className="min-h-11 w-full rounded-lg px-3 text-left text-sm text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-white/10" onClick={(event) => { closeMenu(event); if (!isAuthenticated) openLogin(); else setReportingId(comment.id); }}>Báo cáo bình luận</button>}
+                  </> : (
+                    <button type="button" className="min-h-11 w-full rounded-lg px-3 text-left text-sm font-semibold text-[#0077CC] hover:bg-blue-50 dark:text-[#00F0FF] dark:hover:bg-[#00F0FF]/12" onClick={(event) => { closeMenu(event); if (!isAuthenticated) openLogin(); else setViolationCommentId(comment.id); }}>Báo vi phạm</button>
+                  )}
                 </div>
               </details>
             </div>
@@ -208,7 +210,7 @@ export function WatchComments({ movieSlug, isAuthenticated, openLogin }: WatchCo
               : <div className="py-10 text-center"><MessageCircle size={28} className="mx-auto mb-2 text-slate-400" aria-hidden="true" /><p className="text-sm text-slate-600 dark:text-slate-300">Chưa có bình luận. Hãy là người đầu tiên chia sẻ cảm nhận.</p></div>}
       </div>
       {!loading && !error && totalPages > 1 && <nav aria-label="Phân trang bình luận" className="flex items-center justify-center gap-3 border-t border-slate-200 pt-4 dark:border-[#162038]"><Button variant="outline" className="min-h-11" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Trước</Button><span aria-live="polite" className="text-sm text-slate-600 dark:text-slate-300">Trang {page}/{totalPages}</span><Button variant="outline" className="min-h-11" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>Sau</Button></nav>}
-      {reportingId && <ReportCommentDialog commentId={reportingId} onClose={() => setReportingId(null)} onSuccess={() => showToast.success('Cảm ơn bạn. Báo cáo bình luận đã được gửi.')} />}
+      {violationCommentId && <ReportViolationDialog commentId={violationCommentId} onClose={() => setViolationCommentId(null)} onSuccess={() => showToast.success('Cảm ơn bạn. Báo vi phạm đã được gửi đến đội ngũ kiểm duyệt.')} />}
     </section>
   );
 }

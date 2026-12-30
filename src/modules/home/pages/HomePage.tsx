@@ -1,3 +1,5 @@
+import { ROUTES, routeTo } from '../../../config/routes.config';
+import { env } from '../../../config/env';
 import React, { useEffect, useState } from 'react';
 import { HeroCinematicOpening } from '../components/HeroCinematicOpening';
 import { MovieSlider } from '../components/MovieSlider';
@@ -12,7 +14,7 @@ import { subscribeAuthChanged } from '../../../utils/authEvents';
 import { usePageMeta } from '../../../utils/usePageMeta';
 
 export const HomePage: React.FC = () => {
-  usePageMeta('FUSEFLIX | Phim lẻ và phim bộ', 'Khám phá phim, tìm theo thể loại và tiếp tục xem trên FUSEFLIX.', '/');
+  usePageMeta(`${env.appName} | Phim lẻ và phim bộ`, `Khám phá phim, tìm theo thể loại và tiếp tục xem trên ${env.appName}.`, ROUTES.ROOT);
   const [featured, setFeatured] = useState<FeaturedMovies | null>(null);
   const [loading, setLoading] = useState(true);
   const [continueItems, setContinueItems] = useState<WatchHistoryDto[]>([]);
@@ -66,12 +68,12 @@ export const HomePage: React.FC = () => {
       {featuredError && <div role="alert" className="mx-auto max-w-7xl space-y-3 px-4 text-center text-sm text-rose-600 dark:text-rose-300"><p>Không tải được phim nổi bật.</p><Button variant="outline" onClick={() => { setLoading(true); setFeaturedRetry((value) => value + 1); }}>Thử lại</Button></div>}
 
       <div className="max-w-7xl mx-auto">
-        {continueItems.length > 0 && <section aria-labelledby="continue-watching-title" className="px-4 sm:px-6 lg:px-8 py-4"><h2 id="continue-watching-title" className="text-xl font-bold mb-3">Xem tiếp</h2><div className="flex gap-3 overflow-x-auto pb-2">{continueItems.map((item) => <Link key={item.id} to={`/watch/${item.movieSlug}`} className="min-w-52 max-w-64 flex-1 rounded-xl overflow-hidden border border-slate-200 dark:border-[#162038] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"><img src={item.backdropUrl || item.posterUrl} alt="" loading="lazy" className="aspect-video w-full object-cover"/><span className="block p-3 text-sm font-semibold truncate">{item.movieTitle}</span></Link>)}</div></section>}
+        {continueItems.length > 0 && <section aria-labelledby="continue-watching-title" className="px-4 sm:px-6 lg:px-8 py-4"><h2 id="continue-watching-title" className="text-xl font-bold mb-3">Xem tiếp</h2><div className="flex gap-3 overflow-x-auto pb-2">{continueItems.map((item) => <Link key={item.id} to={routeTo.watch(item.movieSlug)} className="min-w-52 max-w-64 flex-1 rounded-xl overflow-hidden border border-slate-200 dark:border-[#162038] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"><img src={item.backdropUrl || item.posterUrl} alt="" loading="lazy" className="aspect-video w-full object-cover"/><span className="block p-3 text-sm font-semibold truncate">{item.movieTitle}</span></Link>)}</div></section>}
         {/* 2. Phim mới cập nhật (cùng nguồn hero) */}
         {hero.length > 0 && (
           <MovieSlider
             title="PHIM MỚI CẬP NHẬT"
-            subtitle="Những tác phẩm vừa lên sóng mới nhất tại FUSEFLIX"
+            subtitle={`Những tác phẩm vừa lên sóng mới nhất tại ${env.appName}`}
             movies={hero}
             badgeColor="cyan"
           />
@@ -99,7 +101,7 @@ export const HomePage: React.FC = () => {
                 <Crown size={14} /> Đặc Quyền Thành Viên VIP
               </div>
               <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-                Khám phá các gói xem phim trên FUSEFLIX
+                Khám phá các gói xem phim trên {env.appName}
               </h3>
               <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
                 Xem giá, thời hạn và chất lượng phát của từng gói trước khi đăng ký qua PayOS.
@@ -107,7 +109,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="z-10 shrink-0">
-              <Link to="/vip">
+              <Link to={ROUTES.VIP}>
                 <Button size="lg" variant="glow" rightIcon={<ArrowRight size={18} />}>
                   NÂNG CẤP VIP NGAY
                 </Button>

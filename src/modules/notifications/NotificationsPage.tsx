@@ -6,13 +6,15 @@ import {
 } from "./notificationService";
 import { useAuthModal } from "../auth/context/AuthModalContext";
 import { usePageMeta } from "../../utils/usePageMeta";
+import { env } from '../../config/env';
+import { ROUTES } from '../../config/routes.config';
 import { subscribeAuthChanged } from "../../utils/authEvents";
 
 export function NotificationsPage() {
   usePageMeta(
-    "Thông báo | FUSEFLIX",
+    `Thông báo | ${env.appName}`,
     "Danh sách thông báo của tài khoản.",
-    "/notifications",
+    ROUTES.NOTIFICATIONS,
   );
   const { openLogin } = useAuthModal();
   const [page, setPage] = useState(1);

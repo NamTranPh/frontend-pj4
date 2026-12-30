@@ -1,3 +1,4 @@
+import { routeTo } from "../../../config/routes.config";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -16,6 +17,15 @@ import { Badge } from "../../../components/ui/Badge";
 
 interface HeroCinematicOpeningProps {
   movies: Movie[];
+}
+
+function isNativeTrailer(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    return /\.(mp4|webm)$/i.test(new URL(url, window.location.origin).pathname);
+  } catch {
+    return false;
+  }
 }
 
 export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
@@ -37,6 +47,9 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
 
   const total = movies.length;
   const activeMovie = movies[activeIndex] || movies[0];
+  const trailerVideoUrl = isNativeTrailer(activeMovie?.trailerUrl)
+    ? activeMovie.trailerUrl
+    : null;
 
   // Đồng bộ trạng thái mute trực tiếp với thẻ video
   useEffect(() => {
@@ -104,22 +117,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleNext, handlePrev]);
 
-  // 3. Xử lý lăn chuột (Wheel debounced)
-  const lastWheelTime = useRef<number>(0);
-  const handleWheel = (e: React.WheelEvent) => {
-    const now = Date.now();
-    if (now - lastWheelTime.current < 650) return;
-    if (Math.abs(e.deltaY) > 35 || Math.abs(e.deltaX) > 35) {
-      lastWheelTime.current = now;
-      if (e.deltaY > 0 || e.deltaX > 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
-    }
-  };
-
-  // 4. Kéo chuột / Vuốt cảm ứng
+  // 3. Kéo chuột / Vuốt cảm ứng
   const handleMouseDown = (e: React.MouseEvent) => {
     touchStartX.current = e.clientX;
   };
@@ -147,7 +145,6 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
   return (
     <div
       ref={containerRef}
-      onWheel={handleWheel}
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}
       onTouchStart={handleTouchStart}
@@ -178,17 +175,18 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
         />
 
         {/* Lớp Video Trailer Chạy Nền */}
-        {activeMovie.videoUrl && (
+        {trailerVideoUrl && (
           <video
-            key={`trailer-${activeMovie.id}-${activeMovie.videoUrl}`}
+            key={`trailer-${activeMovie.id}-${trailerVideoUrl}`}
             ref={videoRef}
-            src={activeMovie.videoUrl}
+            src={trailerVideoUrl}
             autoPlay
             loop
             muted={isMuted}
             playsInline
             preload="auto"
             onCanPlay={() => setIsVideoReady(true)}
+            onError={() => setIsVideoReady(false)}
             className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ${
               isVideoReady ? "opacity-100" : "opacity-0"
             }`}
@@ -210,15 +208,8 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
 
       {/* 2. Nội dung Banner */}
       <div className="relative z-10 max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-between py-8 lg:py-12">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-[#00F0FF]/30">
-            <span className="w-2 h-2 rounded-full bg-[#00F0FF] animate-ping" />
-            <span className="text-xs uppercase font-mono tracking-widest text-[#00F0FF] font-black">
-              CINEMA SPOTLIGHT • {activeMovie.releaseYear}
-            </span>
-          </div>
-
-          {activeMovie.videoUrl && (
+        <div className="flex items-center justify-end">
+          {trailerVideoUrl && (
             <button
               onClick={() => setIsMuted(!isMuted)}
               className="p-2.5 rounded-full bg-black/50 hover:bg-[#00F0FF]/20 text-slate-300 hover:text-[#00F0FF] border border-white/10 hover:border-[#00F0FF]/40 backdrop-blur-md transition-all cursor-pointer shadow-md"
@@ -275,15 +266,15 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
 
             {/* Tóm tắt nội dung */}
             <p
-              key={activeMovie.synopsis}
+              key={activeMovie.description}
               className="text-sm md:text-base text-slate-300 line-clamp-3 leading-relaxed drop-shadow-md animate-in fade-in slide-in-from-bottom-3 duration-500 delay-100"
             >
-              {activeMovie.synopsis}
+              {activeMovie.description}
             </p>
 
             {/* Cụm Nút CTA Xem Ngay & Chi Tiết */}
             <div className="flex items-center gap-4 pt-2">
-              <Link to={`/watch/${activeMovie.slug}`}>
+              <Link to={routeTo.watch(activeMovie.slug)}>
                 <Button
                   size="lg"
                   variant="glow"
@@ -293,7 +284,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
                   XEM NGAY
                 </Button>
               </Link>
-              <Link to={`/movies/${activeMovie.slug}`}>
+              <Link to={routeTo.movie(activeMovie.slug)}>
                 <Button
                   size="lg"
                   variant="secondary"
@@ -365,7 +356,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
                     className={`absolute top-0 left-0 w-44 h-68 rounded-2xl overflow-hidden cursor-pointer border shadow-2xl group ${
                       isCurrent
                         ? "border-[#00F0FF] shadow-[0_0_28px_rgba(0,240,255,0.5)] ring-2 ring-[#00F0FF]/50"
-                        : "border-white/20 hover:border-[#00F0FF]/60 hover:opacity-90"
+                        : "border-white/20 hover:border-[#00F0FF]/60 hover:opacity-90 hover:scale-105"
                     }`}
                   >
                     <img
@@ -374,29 +365,8 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#070913] via-[#070913]/35 to-transparent" />
-                    <div className="absolute bottom-3 left-3 right-3 text-left">
-                      <span className="text-[10px] font-mono text-[#00F0FF] uppercase tracking-wider block font-bold">
-                        #{index + 1} SPOTLIGHT
-                      </span>
-                      <h4 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#00F0FF] transition-colors">
-                        {movie.title}
-                      </h4>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[10px] text-slate-300">
-                          ★ {movie.rating}
-                        </span>
-                        <span className="text-slate-400 text-[10px]">•</span>
-                        <span className="text-[10px] text-[#FFEE00] font-bold">
-                          {movie.quality === "FOUR_K" ? "4K" : movie.quality}
-                        </span>
-                      </div>
-                    </div>
                     {!isCurrent && (
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                        <div className="w-10 h-10 rounded-full bg-[#00F0FF] text-black flex items-center justify-center shadow-[0_0_15px_#00F0FF]">
-                          <Play size={16} className="fill-current ml-0.5" />
-                        </div>
-                      </div>
+                      <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"></div>
                     )}
                   </div>
                 );
@@ -443,16 +413,16 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
             </h1>
 
             <p
-              key={activeMovie.synopsis}
+              key={activeMovie.description}
               className="text-xs sm:text-sm text-slate-300 line-clamp-2 leading-relaxed drop-shadow-md"
             >
-              {activeMovie.synopsis}
+              {activeMovie.description}
             </p>
 
             {/* Cụm Nút CTA Xem Ngay & Chi Tiết (Diện tích chạm >= 44px) */}
             <div className="flex items-center gap-2.5 sm:gap-3 pt-1">
               <Link
-                to={`/watch/${activeMovie.slug}`}
+                to={routeTo.watch(activeMovie.slug)}
                 className="flex-1 sm:flex-initial"
               >
                 <Button
@@ -465,7 +435,7 @@ export const HeroCinematicOpening: React.FC<HeroCinematicOpeningProps> = ({
                 </Button>
               </Link>
               <Link
-                to={`/movies/${activeMovie.slug}`}
+                to={routeTo.movie(activeMovie.slug)}
                 className="flex-1 sm:flex-initial"
               >
                 <Button

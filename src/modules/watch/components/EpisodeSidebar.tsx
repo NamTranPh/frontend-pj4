@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Play } from 'lucide-react';
 import type { Movie, PublicEpisodeDto } from '../../movies/types/movie.types';
+import { durationSecondsToMinutes } from '../../../utils/duration';
 
 interface EpisodeSidebarProps {
   movie: Movie;
@@ -47,7 +48,9 @@ export function EpisodeSidebar({ movie, episodes, currentEpisode, onSelect }: Ep
                 <span className="relative block h-[76px] w-[128px] shrink-0 overflow-hidden rounded-lg bg-slate-200 dark:bg-black/40">
                   {episode.thumbnailUrl && <img src={episode.thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
                   <span className="absolute bottom-1 right-1 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">
-                    {episode.duration ? `${episode.duration} phút` : `Tập ${episode.episodeNumber}`}
+                    {durationSecondsToMinutes(episode.duration)
+                      ? `${durationSecondsToMinutes(episode.duration)} phút`
+                      : `Tập ${episode.episodeNumber}`}
                   </span>
                   {active && <span className="absolute inset-0 grid place-items-center bg-black/35 text-orange-500"><Play size={24} fill="currentColor" aria-hidden="true" /></span>}
                   {active && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-orange-500" />}
