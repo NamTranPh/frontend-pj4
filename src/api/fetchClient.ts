@@ -85,6 +85,7 @@ interface RequestOptions extends RequestInit {
 
 class FetchClient {
   private baseUrl: string;
+  private refreshPromise: Promise<boolean> | null = null;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
@@ -146,7 +147,7 @@ class FetchClient {
     try {
       const response = await fetch(url, config);
 
-      if (response.status === 401) {
+      if (response.status === 401 && !path.startsWith('/auth/')) {
         // Tự động thử refresh token
         const refreshed = await this.refreshToken();
         if (refreshed) {
@@ -179,6 +180,12 @@ class FetchClient {
   }
 
   async refreshToken(): Promise<boolean> {
+    if (this.refreshPromise) return this.refreshPromise;
+    this.refreshPromise = this.performRefreshToken().finally(() => { this.refreshPromise = null; });
+    return this.refreshPromise;
+  }
+
+  private async performRefreshToken(): Promise<boolean> {
     try {
       const res = await fetch(`${this.baseUrl}/auth/refresh-token`, {
         method: 'POST',

@@ -42,7 +42,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', ini
     try {
       if (previous) await favoriteService.remove(movie.slug);
       else await favoriteService.add(movie.slug);
-      setShowToast(previous ? 'Đã xóa khỏi danh sách yêu thích.' : 'Đã lưu vào danh sách yêu thích.');
+      setShowToast(previous ? 'Đã xóa phim khỏi danh sách xem sau.' : 'Đã thêm phim vào danh sách xem sau.');
       window.setTimeout(() => setShowToast(null), 2200);
       invalidateFavoriteSlugs();
     } catch {
@@ -111,7 +111,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, className = '', ini
           <button
             type="button"
             onClick={handleToggleFavorite}
-            aria-label={isFavorited ? 'Xóa khỏi yêu thích' : 'Thêm vào yêu thích'}
+            aria-label={isFavorited ? 'Xóa khỏi danh sách xem sau' : 'Lưu vào danh sách xem sau'}
             className={`w-7 h-7 rounded-lg flex items-center justify-center backdrop-blur-md transition-all active:scale-90 cursor-pointer ${
               isFavorited
                 ? 'bg-rose-500/25 text-rose-500 border border-rose-500/50 shadow-[0_0_10px_rgba(244,63,94,0.4)] opacity-100'

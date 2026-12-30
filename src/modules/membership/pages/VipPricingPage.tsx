@@ -1,23 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Crown, Check, QrCode, X, ExternalLink, Clock } from 'lucide-react';
-import { Button } from '../../../components/ui/Button';
-import { showToast } from '../../../utils/alert';
-import { formatVnd } from '../../../utils/format';
-import { useAuthModal } from '../../auth/context/AuthModalContext';
-import { getFriendlyErrorMessage } from '../../auth/services/authService';
-import { notifyProfileChanged } from '../../../utils/profileEvents';
-import { CyberMascotCompanion } from '../components/CyberMascotCompanion';
-import { membershipService } from '../services/membershipService';
-import { paymentService } from '../../payment/services/paymentService';
-import { MembershipPlanResult } from '../types/membership.types';
-import { PaymentOrderResult, PaymentOrderStatus } from '../../payment/types/payment.types';
+import React, { useEffect, useRef, useState } from "react";
+import { Crown, Check, QrCode, X, ExternalLink, Clock } from "lucide-react";
+import { Button } from "../../../components/ui/Button";
+import { showToast } from "../../../utils/alert";
+import { formatVnd } from "../../../utils/format";
+import { useAuthModal } from "../../auth/context/AuthModalContext";
+import { getFriendlyErrorMessage } from "../../auth/services/authService";
+import { notifyProfileChanged } from "../../../utils/profileEvents";
+import { CyberMascotCompanion } from "../components/CyberMascotCompanion";
+import { membershipService } from "../services/membershipService";
+import { paymentService } from "../../payment/services/paymentService";
+import { MembershipPlanResult } from "../types/membership.types";
+import {
+  PaymentOrderResult,
+  PaymentOrderStatus,
+} from "../../payment/types/payment.types";
 
 const ORDER_TTL_SECONDS = 15 * 60;
 
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 function buildFeatures(plan: MembershipPlanResult): string[] {
@@ -40,7 +43,9 @@ export const VipPricingPage: React.FC = () => {
   const [payingSlug, setPayingSlug] = useState<string | null>(null);
 
   const [order, setOrder] = useState<PaymentOrderResult | null>(null);
-  const [orderStatus, setOrderStatus] = useState<PaymentOrderStatus | null>(null);
+  const [orderStatus, setOrderStatus] = useState<PaymentOrderStatus | null>(
+    null,
+  );
   const [showQrModal, setShowQrModal] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(ORDER_TTL_SECONDS);
   const [cancelling, setCancelling] = useState(false);
@@ -72,7 +77,9 @@ export const VipPricingPage: React.FC = () => {
       .catch((error) => {
         if (!cancelled) {
           setPlansLoadFailed(true);
-          showToast.error(getFriendlyErrorMessage(error, 'Không tải được bảng giá VIP.'));
+          showToast.error(
+            getFriendlyErrorMessage(error, "Không tải được bảng giá VIP."),
+          );
         }
       })
       .finally(() => {
@@ -111,16 +118,18 @@ export const VipPricingPage: React.FC = () => {
           return;
         }
         setOrderStatus(latest.status);
-        if (latest.status === 'COMPLETED' && !completedHandled) {
+        if (latest.status === "COMPLETED" && !completedHandled) {
           completedHandled = true;
           setOrder(latest);
           notifyProfileChanged();
-          showToast.success('Thanh toán thành công! Bạn đã được kích hoạt VIP.');
+          showToast.success(
+            "Thanh toán thành công! Bạn đã được kích hoạt VIP.",
+          );
           closeModal();
         } else if (
-          latest.status === 'FAILED' ||
-          latest.status === 'CANCELLED' ||
-          latest.status === 'REFUNDED'
+          latest.status === "FAILED" ||
+          latest.status === "CANCELLED" ||
+          latest.status === "REFUNDED"
         ) {
           setOrder(latest);
           if (pollRef.current) {
@@ -146,7 +155,7 @@ export const VipPricingPage: React.FC = () => {
   }, [showQrModal, order?.transactionCode]);
 
   const handleOpenPay = async (plan: MembershipPlanResult) => {
-    const token = localStorage.getItem('accessToken');
+    const token = localStorage.getItem("accessToken");
     if (!token) {
       openLogin();
       return;
@@ -159,10 +168,12 @@ export const VipPricingPage: React.FC = () => {
       setSecondsLeft(ORDER_TTL_SECONDS);
       setShowQrModal(true);
       if (created.checkoutUrl) {
-        window.open(created.checkoutUrl, '_blank', 'noopener,noreferrer');
+        window.open(created.checkoutUrl, "_blank", "noopener,noreferrer");
       }
     } catch (error) {
-      showToast.error(getFriendlyErrorMessage(error, 'Không tạo được đơn thanh toán.'));
+      showToast.error(
+        getFriendlyErrorMessage(error, "Không tạo được đơn thanh toán."),
+      );
     } finally {
       setPayingSlug(null);
     }
@@ -176,10 +187,12 @@ export const VipPricingPage: React.FC = () => {
     try {
       const latest = await paymentService.cancel(order.transactionCode);
       setOrderStatus(latest.status);
-      showToast.info('Đã hủy đơn thanh toán.');
+      showToast.info("Đã hủy đơn thanh toán.");
       closeModal();
     } catch (error) {
-      showToast.error(getFriendlyErrorMessage(error, 'Hủy đơn thanh toán thất bại.'));
+      showToast.error(
+        getFriendlyErrorMessage(error, "Hủy đơn thanh toán thất bại."),
+      );
     } finally {
       setCancelling(false);
     }
@@ -189,20 +202,16 @@ export const VipPricingPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      {/* Tiêu đề trang */}
       <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-[#FFEE00]/15 border border-amber-300 dark:border-[#FFEE00]/30 text-amber-600 dark:text-[#FFEE00] text-xs font-bold uppercase tracking-wider">
-          <Crown size={15} /> Nâng Cấp Hội Viên VIP
-        </div>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-slate-900 dark:text-white">
-          Thanh Toán VietQR Tự Động Với PayOS
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black uppercase tracking-tight text-slate-900 dark:text-white">
+          Nâng cấp trải nghiệm điện ảnh
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-          Kích hoạt ngay lập tức qua mã QR ngân hàng nội địa. Không cần thẻ tín dụng, quét mã là xong.
+          Đăng ký nhanh chóng, thanh toán VietQR tự động kích hoạt chỉ trong vài
+          giây.
         </p>
       </div>
 
-      {/* Bảng giá */}
       {loadingPlans ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           {[0, 1, 2].map((idx) => (
@@ -216,12 +225,14 @@ export const VipPricingPage: React.FC = () => {
         <div className="p-12 rounded-3xl bg-slate-50 dark:bg-white/5 border border-dashed border-slate-300 dark:border-white/10 text-center space-y-2">
           <Crown size={32} className="mx-auto text-slate-400" />
           <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-            {plansLoadFailed ? 'Không tải được các gói VIP' : 'Hiện chưa có gói VIP nào được mở bán'}
+            {plansLoadFailed
+              ? "Không tải được các gói VIP"
+              : "Hiện chưa có gói VIP nào được mở bán"}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {plansLoadFailed
-              ? 'Kiểm tra kết nối đến máy chủ rồi tải lại trang để thử lại.'
-              : 'Vui lòng quay lại sau để cập nhật các gói thành viên mới nhất.'}
+              ? "Kiểm tra kết nối đến máy chủ rồi tải lại trang để thử lại."
+              : "Vui lòng quay lại sau để cập nhật các gói thành viên mới nhất."}
           </p>
           {plansLoadFailed && (
             <Button variant="outline" onClick={() => window.location.reload()}>
@@ -262,7 +273,8 @@ export const VipPricingPage: React.FC = () => {
                       {plan.name}
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                      {plan.description || 'Trải nghiệm xem phim chất lượng cao trên mọi thiết bị'}
+                      {plan.description ||
+                        "Trải nghiệm xem phim chất lượng cao trên mọi thiết bị"}
                     </p>
                   </div>
 
@@ -331,7 +343,9 @@ export const VipPricingPage: React.FC = () => {
               <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-[#00F0FF]/15 text-[#00A6FF] dark:text-[#00F0FF] mx-auto flex items-center justify-center mb-2">
                 <QrCode size={24} />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Quét Mã VietQR PayOS</h3>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                Quét Mã VietQR PayOS
+              </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Mở trang thanh toán PayOS để quét mã QR bằng ứng dụng ngân hàng
               </p>
@@ -341,31 +355,50 @@ export const VipPricingPage: React.FC = () => {
             <div className="rounded-2xl border border-slate-200 dark:border-[#162038] bg-slate-50 dark:bg-white/5 p-4 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400">Gói:</span>
-                <span className="font-bold text-slate-800 dark:text-slate-100">{order.planName}</span>
+                <span className="font-bold text-slate-800 dark:text-slate-100">
+                  {order.planName}
+                </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Số tiền:</span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  Số tiền:
+                </span>
                 <span className="font-black text-[#00A6FF] dark:text-[#00F0FF]">
                   {formatVnd(order.price)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Mã đơn:</span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  Mã đơn:
+                </span>
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
                   {order.transactionCode}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Trạng thái:</span>
-                <span className="font-bold text-amber-500">{orderStatus ?? order.status}</span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  Trạng thái:
+                </span>
+                <span className="font-bold text-amber-500">
+                  {orderStatus ?? order.status}
+                </span>
               </div>
             </div>
 
             {/* Đồng hồ đếm ngược */}
             <div className="flex items-center justify-center gap-2 text-xs font-bold">
-              <Clock size={14} className={isExpired ? 'text-rose-500' : 'text-[#00A6FF] dark:text-[#00F0FF]'} />
+              <Clock
+                size={14}
+                className={
+                  isExpired
+                    ? "text-rose-500"
+                    : "text-[#00A6FF] dark:text-[#00F0FF]"
+                }
+              />
               {isExpired ? (
-                <span className="text-rose-500">Đơn hàng đã hết thời gian thanh toán</span>
+                <span className="text-rose-500">
+                  Đơn hàng đã hết thời gian thanh toán
+                </span>
               ) : (
                 <span className="text-slate-600 dark:text-slate-300">
                   Còn lại: {formatCountdown(secondsLeft)}
@@ -374,8 +407,17 @@ export const VipPricingPage: React.FC = () => {
             </div>
 
             {order.checkoutUrl ? (
-              <a href={order.checkoutUrl} target="_blank" rel="noopener noreferrer" className="block">
-                <Button variant="primary" className="w-full" leftIcon={<ExternalLink size={16} />}>
+              <a
+                href={order.checkoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block"
+              >
+                <Button
+                  variant="primary"
+                  className="w-full"
+                  leftIcon={<ExternalLink size={16} />}
+                >
                   Mở Trang Thanh Toán PayOS
                 </Button>
               </a>
@@ -387,7 +429,9 @@ export const VipPricingPage: React.FC = () => {
 
             <div className="text-center space-y-1">
               <div className="text-xs text-[#00A6FF] dark:text-[#00F0FF] font-mono font-bold animate-pulse">
-                {orderStatus === 'PENDING' ? 'Đang chờ hệ thống PayOS ghi nhận...' : `Trạng thái: ${orderStatus}`}
+                {orderStatus === "PENDING"
+                  ? "Đang chờ hệ thống PayOS ghi nhận..."
+                  : `Trạng thái: ${orderStatus}`}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Đơn hàng tự động hết hạn sau 15 phút
@@ -406,7 +450,7 @@ export const VipPricingPage: React.FC = () => {
                 variant="danger"
                 className="flex-1 text-xs"
                 isLoading={cancelling}
-                disabled={orderStatus !== 'PENDING'}
+                disabled={orderStatus !== "PENDING"}
                 onClick={handleCancelOrder}
               >
                 Hủy Đơn

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { History, Play, Trash2, ArrowLeft, Clock, Film, Sparkles, CheckCircle2 } from 'lucide-react';
+import { History, Play, Trash2, Clock, Film, Sparkles, CheckCircle2 } from 'lucide-react';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
@@ -87,16 +87,6 @@ export const HistoryPage: React.FC = () => {
       {/* Header & Tiêu Đề */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 dark:border-[#162038] pb-6">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <Link
-              to="/"
-              className="hover:text-slate-900 dark:hover:text-[#00F0FF] transition-colors flex items-center gap-1"
-            >
-              <ArrowLeft size={14} /> Trang Chủ
-            </Link>
-            <span>/</span>
-            <span className="text-slate-800 dark:text-slate-200 font-bold">Lịch Sử Xem</span>
-          </div>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#00F0FF]/10 border border-[#00F0FF]/30 flex items-center justify-center text-[#00A6FF] dark:text-[#00F0FF] shadow-[0_0_15px_rgba(0,240,255,0.3)]">
               <History size={20} />

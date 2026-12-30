@@ -1,4 +1,9 @@
-import { AgeRating, MovieType, VideoQuality } from '../../../types/common.types';
+import {
+  AgeRating,
+  MovieType,
+  VideoQuality,
+} from "../../../types/common.types";
+import { durationSecondsToMinutes } from "../../../utils/duration";
 
 export interface CastMember {
   name: string;
@@ -31,24 +36,16 @@ export interface EpisodeDto {
   episodeNumber: number;
   title?: string;
   description?: string;
-  duration?: number;
+  duration?: number; // seconds
   thumbnailUrl?: string;
 }
 
-export interface PublicEpisodeDto extends Omit<EpisodeDto, 'id'> {
+export interface PublicEpisodeDto extends Omit<EpisodeDto, "id"> {
   id?: string;
   status?: string;
   airDate?: string;
 }
 
-/**
- * Khớp `MovieResult` của backend Spring Boot.
- *
- * <p>Lưu ý khác biệt với view model {@link Movie}:
- * `description` (không phải `synopsis`), `duration` (không phải `durationMinutes`),
- * `viewCount` (không phải `viewsCount`), `isPremium` (không phải `isVip`),
- * `genres` là mảng object, `videoQualities` là tập enum.
- */
 export interface MovieDto {
   id: string;
   slug: string;
@@ -56,7 +53,7 @@ export interface MovieDto {
   originalTitle?: string;
   description?: string;
   releaseYear?: number;
-  duration?: number;
+  duration?: number; // seconds
   director?: string;
   movieActors?: MovieActorDto[];
   country?: string;
@@ -132,21 +129,23 @@ export interface FeaturedMovies {
   topRated: Movie[];
 }
 
-const QUALITY_ORDER: VideoQuality[] = ['FOUR_K', 'FULL_HD', 'HD'];
+const QUALITY_ORDER: VideoQuality[] = ["FOUR_K", "FULL_HD", "HD"];
 
-function normalizeQualities(input: VideoQuality[] | string | undefined): VideoQuality[] {
+function normalizeQualities(
+  input: VideoQuality[] | string | undefined,
+): VideoQuality[] {
   if (!input) return [];
   if (Array.isArray(input)) return input;
   return input
-    .split(',')
+    .split(",")
     .map((value) => value.trim())
     .filter((value): value is VideoQuality =>
-      QUALITY_ORDER.includes(value as VideoQuality)
+      QUALITY_ORDER.includes(value as VideoQuality),
     );
 }
 
 function pickQuality(qualities: VideoQuality[]): VideoQuality {
-  return QUALITY_ORDER.find((quality) => qualities.includes(quality)) ?? 'HD';
+  return QUALITY_ORDER.find((quality) => qualities.includes(quality)) ?? "HD";
 }
 
 /** Chuyển DTO của backend sang view model dùng trong UI. */
@@ -158,15 +157,15 @@ export function mapMovie(dto: MovieDto): Movie {
     title: dto.title,
     originalTitle: dto.originalTitle,
     slug: dto.slug,
-    synopsis: dto.description ?? '',
-    posterUrl: dto.posterUrl ?? '',
-    backdropUrl: dto.backdropUrl ?? '',
+    synopsis: dto.description ?? "",
+    posterUrl: dto.posterUrl ?? "",
+    backdropUrl: dto.backdropUrl ?? "",
     videoUrl: dto.trailerUrl,
     movieType: dto.movieType,
     ageRating: dto.ageRating,
     quality: pickQuality(qualities),
     releaseYear: dto.releaseYear ?? 0,
-    durationMinutes: dto.duration,
+    durationMinutes: durationSecondsToMinutes(dto.duration),
     totalEpisodes: dto.totalEpisodes,
     rating: dto.rating != null ? Number(dto.rating) : 0,
     viewsCount: dto.viewCount,
@@ -178,7 +177,7 @@ export function mapMovie(dto: MovieDto): Movie {
     director: dto.director,
     cast: dto.movieActors?.map((actor) => ({
       name: actor.name,
-      character: actor.characterName ?? '',
+      character: actor.characterName ?? "",
       avatarUrl: actor.avatarUrl,
     })),
   };

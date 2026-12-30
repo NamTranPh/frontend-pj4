@@ -253,7 +253,7 @@ export const MovieDetailPage: React.FC = () => {
                 }`}
               >
                 <Heart size={16} className={isFavorite ? "fill-current" : ""} />
-                <span>{isFavorite ? "Đã Thích" : "Yêu Thích"}</span>
+                <span>Xem sau</span>
               </button>
 
               <button

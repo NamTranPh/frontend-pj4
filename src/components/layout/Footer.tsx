@@ -132,10 +132,10 @@ export const Footer: React.FC = () => {
                 <Mail size={14} />
               </div>
               <Link
-                to="mailto:admin@gmail.com"
+                to="mailto:admin@admin.vn"
                 className="hover:text-purple-400 font-semibold transition-all"
               >
-                admin@gmail.com
+                admin@admin.vn
               </Link>
             </div>
           </div>

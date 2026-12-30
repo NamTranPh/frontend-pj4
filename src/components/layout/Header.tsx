@@ -28,7 +28,10 @@ import { ROUTES } from "../../config/routes.config";
 import { favoriteService } from "../../modules/favorites/services/favoriteService";
 import { movieService } from "../../modules/movies/services/movieService";
 import type { GenreDto } from "../../modules/movies/types/movie.types";
-import { notificationService, type NotificationDto } from "../../modules/notifications/notificationService";
+import {
+  notificationService,
+  type NotificationDto,
+} from "../../modules/notifications/notificationService";
 import { accountService } from "../../modules/account/services/accountService";
 import type { UserProfileResult } from "../../modules/account/types/account.types";
 import { subscribeProfileChanged } from "../../utils/profileEvents";
@@ -62,7 +65,8 @@ export const Header: React.FC = () => {
 
   const currentMovieType =
     location.pathname === ROUTES.MOVIES
-      ? new URLSearchParams(location.search).get("type")?.toUpperCase() ?? null
+      ? (new URLSearchParams(location.search).get("type")?.toUpperCase() ??
+        null)
       : null;
 
   const primaryNavItems = [
@@ -93,28 +97,55 @@ export const Header: React.FC = () => {
   const loadGenres = () => {
     setGenresLoading(true);
     setGenresError(false);
-    void movieService.getGenres().then(setGenres).catch(() => setGenresError(true)).finally(() => setGenresLoading(false));
+    void movieService
+      .getGenres()
+      .then(setGenres)
+      .catch(() => setGenresError(true))
+      .finally(() => setGenresLoading(false));
   };
 
-  useEffect(() => { loadGenres(); }, []);
+  useEffect(() => {
+    loadGenres();
+  }, []);
 
   const loadNotifications = () => {
-    if (!localStorage.getItem('accessToken')) return;
-    void Promise.all([notificationService.list(), notificationService.unreadCount()]).then(([page, count]) => { setNotifications(page.items); setUnreadCount(count); setNotificationsError(false); }).catch(() => setNotificationsError(true));
+    if (!localStorage.getItem("accessToken")) return;
+    void Promise.all([
+      notificationService.list(),
+      notificationService.unreadCount(),
+    ])
+      .then(([page, count]) => {
+        setNotifications(page.items);
+        setUnreadCount(count);
+        setNotificationsError(false);
+      })
+      .catch(() => setNotificationsError(true));
   };
 
   useEffect(() => {
     let active = true;
     const refreshProfile = () => {
-      if (!localStorage.getItem("accessToken")) { setProfile(null); return; }
-      void accountService.getMe().then((result) => {
-        if (active) setProfile(result);
-      }).catch(() => { if (active) setProfile(null); });
+      if (!localStorage.getItem("accessToken")) {
+        setProfile(null);
+        return;
+      }
+      void accountService
+        .getMe()
+        .then((result) => {
+          if (active) setProfile(result);
+        })
+        .catch(() => {
+          if (active) setProfile(null);
+        });
     };
     refreshProfile();
     const unsubscribeAuth = subscribeAuthChanged(refreshProfile);
     const unsubscribeProfile = subscribeProfileChanged(refreshProfile);
-    return () => { active = false; unsubscribeAuth(); unsubscribeProfile(); };
+    return () => {
+      active = false;
+      unsubscribeAuth();
+      unsubscribeProfile();
+    };
   }, []);
 
   // Read favorites count from the user-scoped API.
@@ -123,34 +154,69 @@ export const Header: React.FC = () => {
     const refresh = async () => {
       const authenticated = Boolean(localStorage.getItem("accessToken"));
       setIsAuthenticated(authenticated);
-      if (!authenticated) { setFavoritesCount(0); setUnreadCount(0); setNotifications([]); setIsNotificationsOpen(false); return; }
+      if (!authenticated) {
+        setFavoritesCount(0);
+        setUnreadCount(0);
+        setNotifications([]);
+        setIsNotificationsOpen(false);
+        return;
+      }
       try {
-        const [page, unread] = await Promise.all([favoriteService.list(1, 1), notificationService.unreadCount()]);
-        if (active) { setFavoritesCount(page.totalItems ?? page.items.length); setUnreadCount(unread); }
-      } catch { if (active) { setFavoritesCount(0); setUnreadCount(0); } }
+        const [page, unread] = await Promise.all([
+          favoriteService.list(1, 1),
+          notificationService.unreadCount(),
+        ]);
+        if (active) {
+          setFavoritesCount(page.totalItems ?? page.items.length);
+          setUnreadCount(unread);
+        }
+      } catch {
+        if (active) {
+          setFavoritesCount(0);
+          setUnreadCount(0);
+        }
+      }
     };
     void refresh();
-    const unsubscribe = subscribeAuthChanged(() => { void refresh(); });
+    const unsubscribe = subscribeAuthChanged(() => {
+      void refresh();
+    });
     window.addEventListener("favorites-changed", refresh);
     window.addEventListener("notifications-changed", refresh);
-    return () => { active = false; unsubscribe(); window.removeEventListener("favorites-changed", refresh); window.removeEventListener("notifications-changed", refresh); };
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener("favorites-changed", refresh);
+      window.removeEventListener("notifications-changed", refresh);
+    };
   }, [location.pathname]);
 
   useEffect(() => {
     if (!isNotificationsOpen) return;
     loadNotifications();
-    const close = (event: MouseEvent) => { if (!notificationsRef.current?.contains(event.target as Node)) setIsNotificationsOpen(false); };
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setIsNotificationsOpen(false); };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', escape); };
+    const close = (event: MouseEvent) => {
+      if (!notificationsRef.current?.contains(event.target as Node))
+        setIsNotificationsOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsNotificationsOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", escape);
+    };
   }, [isNotificationsOpen]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
-      void notificationService.unreadCount().then(setUnreadCount).catch(() => undefined);
+      void notificationService
+        .unreadCount()
+        .then(setUnreadCount)
+        .catch(() => undefined);
       if (isNotificationsOpen) loadNotifications();
     }, 30000);
     return () => window.clearInterval(timer);
@@ -277,9 +343,28 @@ export const Header: React.FC = () => {
               {/* Menu Thả Kính Mờ */}
               {isGenresOpen && (
                 <div className="absolute top-full left-0 mt-2 w-80 rounded-2xl bg-white/95 dark:bg-[#0d1224]/95 backdrop-blur-2xl border border-slate-200 dark:border-[#162038] shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  {genresLoading && <p role="status" className="col-span-2 p-3 text-sm text-slate-600 dark:text-slate-300">Đang tải thể loại…</p>}
-                  {genresError && <button type="button" onClick={loadGenres} className="col-span-2 p-3 text-left text-sm text-rose-600 dark:text-rose-300">Không tải được thể loại. Thử lại</button>}
-                  {!genresLoading && !genresError && genres.length === 0 && <p className="col-span-2 p-3 text-sm text-slate-600 dark:text-slate-300">Chưa có thể loại phim.</p>}
+                  {genresLoading && (
+                    <p
+                      role="status"
+                      className="col-span-2 p-3 text-sm text-slate-600 dark:text-slate-300"
+                    >
+                      Đang tải thể loại…
+                    </p>
+                  )}
+                  {genresError && (
+                    <button
+                      type="button"
+                      onClick={loadGenres}
+                      className="col-span-2 p-3 text-left text-sm text-rose-600 dark:text-rose-300"
+                    >
+                      Không tải được thể loại. Thử lại
+                    </button>
+                  )}
+                  {!genresLoading && !genresError && genres.length === 0 && (
+                    <p className="col-span-2 p-3 text-sm text-slate-600 dark:text-slate-300">
+                      Chưa có thể loại phim.
+                    </p>
+                  )}
                   {genres.map((g) => (
                     <button
                       key={g.id}
@@ -362,7 +447,95 @@ export const Header: React.FC = () => {
             {/* Nút Chuyển Đổi Theme Sáng / Tối */}
             <ThemeToggle />
 
-            {isAuthenticated && <div ref={notificationsRef} className="relative"><button type="button" aria-label={`Thông báo, ${unreadCount} chưa đọc`} aria-expanded={isNotificationsOpen} onClick={() => setIsNotificationsOpen((value) => !value)} className="relative grid min-h-11 min-w-11 place-items-center rounded-xl text-slate-700 focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-slate-200"><Bell size={20} />{unreadCount > 0 && <span className="absolute right-0 top-0 rounded-full bg-rose-600 px-1 text-[10px] text-white">{unreadCount}</span>}</button>{isNotificationsOpen && <div className="absolute right-0 top-full z-50 mt-2 w-[min(90vw,22rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-[#162038] dark:bg-[#0d1224]"><div className="flex items-center justify-between gap-2"><h2 className="font-bold text-slate-900 dark:text-white">Thông báo</h2><Link to="/notifications" onClick={() => setIsNotificationsOpen(false)} className="text-sm text-sky-700 underline dark:text-cyan-300">Xem tất cả</Link></div>{notificationsError ? <p role="alert" className="py-3 text-sm text-rose-600 dark:text-rose-300">Không tải được thông báo. <button type="button" className="underline" onClick={loadNotifications}>Thử lại</button></p> : notifications.length === 0 ? <div className="py-4 text-center"><img src="/notification-empty.png" alt="" width="112" height="112" className="mx-auto mb-2 h-28 w-28 object-contain" /><p className="text-sm text-slate-600 dark:text-slate-300">Chưa có thông báo.</p></div> : <ul className="mt-2 max-h-80 overflow-y-auto">{notifications.map((item) => <li key={item.id} className="border-t border-slate-200 py-2 dark:border-[#162038]"><button type="button" className="w-full min-h-11 text-left" onClick={() => { if (!item.isRead) void notificationService.markRead(item.id).then(loadNotifications); }}><span className="block text-sm font-semibold text-slate-900 dark:text-white">{item.title}</span><span className="block text-xs text-slate-600 dark:text-slate-300">{item.content}</span></button></li>)}</ul>}</div>}</div>}
+            {isAuthenticated && (
+              <div ref={notificationsRef} className="relative">
+                <button
+                  type="button"
+                  aria-label={`Thông báo, ${unreadCount} chưa đọc`}
+                  aria-expanded={isNotificationsOpen}
+                  onClick={() => setIsNotificationsOpen((value) => !value)}
+                  className="relative grid min-h-11 min-w-11 place-items-center rounded-xl text-slate-700 focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-slate-200"
+                >
+                  <Bell size={20} />
+                  {unreadCount > 0 && (
+                    <span className="absolute right-0 top-0 rounded-full bg-rose-600 px-1 text-[10px] text-white">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+                {isNotificationsOpen && (
+                  <div className="absolute right-0 top-full z-50 mt-2 w-[min(90vw,22rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-[#162038] dark:bg-[#0d1224]">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="font-bold text-slate-900 dark:text-white">
+                        Thông báo
+                      </h2>
+                      <Link
+                        to="/notifications"
+                        onClick={() => setIsNotificationsOpen(false)}
+                        className="text-sm text-sky-700 underline dark:text-cyan-300"
+                      >
+                        Xem tất cả
+                      </Link>
+                    </div>
+                    {notificationsError ? (
+                      <p
+                        role="alert"
+                        className="py-3 text-sm text-rose-600 dark:text-rose-300"
+                      >
+                        Không tải được thông báo.{" "}
+                        <button
+                          type="button"
+                          className="underline"
+                          onClick={loadNotifications}
+                        >
+                          Thử lại
+                        </button>
+                      </p>
+                    ) : notifications.length === 0 ? (
+                      <div className="py-4 text-center">
+                        <img
+                          src="/notification-empty.png"
+                          alt=""
+                          width="112"
+                          height="112"
+                          className="mx-auto mb-2 h-28 w-28 object-contain"
+                        />
+                        <p className="text-sm text-slate-600 dark:text-slate-300">
+                          Chưa có thông báo.
+                        </p>
+                      </div>
+                    ) : (
+                      <ul className="mt-2 max-h-80 overflow-y-auto">
+                        {notifications.map((item) => (
+                          <li
+                            key={item.id}
+                            className="border-t border-slate-200 py-2 dark:border-[#162038]"
+                          >
+                            <button
+                              type="button"
+                              className="w-full min-h-11 text-left"
+                              onClick={() => {
+                                if (!item.isRead)
+                                  void notificationService
+                                    .markRead(item.id)
+                                    .then(loadNotifications);
+                              }}
+                            >
+                              <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                                {item.title}
+                              </span>
+                              <span className="block text-xs text-slate-600 dark:text-slate-300">
+                                {item.content}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Cụm User Authentication / Profile Menu */}
             {isAuthenticated ? (
@@ -371,9 +544,17 @@ export const Header: React.FC = () => {
                   type="button"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                   className="w-10 h-10 rounded-full bg-linear-to-tr from-[#00F0FF] to-[#9D00FF] p-0.5 shadow-sm hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all cursor-pointer active:scale-95 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-                  aria-label={`Tài khoản ${profile?.name || ''}`}
+                  aria-label={`Tài khoản ${profile?.name || ""}`}
                 >
-                  <Avatar src={profile?.profileUrl} name={profile?.name} alt="Ảnh đại diện tài khoản" size="md" shape="circle" loading="eager" className="w-full h-full border-0 bg-sky-50 dark:bg-[#070913]" />
+                  <Avatar
+                    src={profile?.profileUrl}
+                    name={profile?.name}
+                    alt="Ảnh đại diện tài khoản"
+                    size="md"
+                    shape="circle"
+                    loading="eager"
+                    className="w-full h-full border-0 bg-sky-50 dark:bg-[#070913]"
+                  />
                 </button>
 
                 {/* Dropdown Menu User */}
@@ -381,10 +562,10 @@ export const Header: React.FC = () => {
                   <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white/95 dark:bg-[#0d1224]/95 backdrop-blur-2xl border border-slate-200 dark:border-[#162038] shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                     <div className="px-3 py-2 border-b border-slate-200/60 dark:border-white/10 mb-1">
                       <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                        {profile?.name || 'Tài khoản của bạn'}
+                        {profile?.name || "Tài khoản của bạn"}
                       </div>
                       <div className="text-[11px] text-[#00A6FF] dark:text-[#00F0FF] font-semibold mt-0.5 truncate">
-                        {profile?.email || 'Đang tải thông tin...'}
+                        {profile?.email || "Đang tải thông tin..."}
                       </div>
                     </div>
 
@@ -393,8 +574,8 @@ export const Header: React.FC = () => {
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[#00F0FF] transition-colors"
                     >
-                      <User size={14} className="text-[#00F0FF]" /> Hồ Sơ & Cài
-                      Đặt
+                      <User size={14} className="text-[#00F0FF]" /> Quản lý hồ
+                      sơ
                     </Link>
 
                     <Link
@@ -402,8 +583,7 @@ export const Header: React.FC = () => {
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-rose-500 transition-colors"
                     >
-                      <Heart size={14} className="text-rose-500" /> Phim Yêu
-                      Thích
+                      <Heart size={14} className="text-rose-500" /> Danh sách xem sau
                     </Link>
 
                     <Link

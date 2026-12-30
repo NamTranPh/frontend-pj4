@@ -199,12 +199,12 @@ export const WatchPage: React.FC = () => {
       invalidateFavoriteSlugs();
       showToast(
         previous
-          ? "Đã bỏ phim khỏi danh sách yêu thích."
-          : "Đã thêm phim vào danh sách yêu thích.",
+          ? "Đã xóa phim khỏi danh sách xem sau."
+          : "Đã thêm phim vào danh sách xem sau.",
       );
     } catch {
       setIsFavorite(previous);
-      showToast("Chưa thể cập nhật danh sách yêu thích. Vui lòng thử lại.");
+      showToast("Chưa thể cập nhật danh sách xem sau. Vui lòng thử lại.");
     }
   };
 
@@ -466,7 +466,7 @@ export const WatchPage: React.FC = () => {
                     className={isFavorite ? "fill-current" : ""}
                     aria-hidden="true"
                   />
-                  {isFavorite ? "Đã thích" : "Yêu thích"}
+                  Xem sau
                 </button>
                 <button
                   type="button"

@@ -191,7 +191,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   onClick={onClose}
                   className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white dark:bg-[#0d1224] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-500 border border-slate-200 dark:border-[#162038]"
                 >
-                  <Heart size={14} className="text-rose-500" /> Yêu thích
+                  <Heart size={14} className="text-rose-500" /> Danh sách xem sau
                 </Link>
                 <Link
                   to="/history"
@@ -220,7 +220,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   <Flame size={14} className="text-[#00F0FF]" /> Trải Nghiệm Chuẩn Cinema
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Đăng nhập để đồng bộ lịch sử xem, phim yêu thích và mở khóa chất lượng 4K.
+                  Đăng nhập để đồng bộ lịch sử xem, danh sách xem sau và mở khóa chất lượng 4K.
                 </p>
               </div>
               <Button
@@ -242,7 +242,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   onClick={onClose}
                   className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white dark:bg-[#070913] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-500 border border-slate-200 dark:border-[#162038]"
                 >
-                  <Heart size={14} className="text-rose-500" /> Yêu thích
+                  <Heart size={14} className="text-rose-500" /> Danh sách xem sau
                 </Link>
                 <Link
                   to="/history"
