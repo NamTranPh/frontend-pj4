@@ -9,12 +9,13 @@ import {
   User,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { ROUTES } from '../../../config/routes.config';
+import { env } from '../../../config/env';
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { fetchClient } from "../../../api/fetchClient";
 import { Avatar } from "../../../components/ui/Avatar";
 import { Badge } from "../../../components/ui/Badge";
 import { Button } from "../../../components/ui/Button";
-import { ROUTES } from "../../../config/routes.config";
 import { showConfirmDialog, showToast } from "../../../utils/alert";
 import { subscribeAuthChanged } from "../../../utils/authEvents";
 import { notifyProfileChanged } from "../../../utils/profileEvents";
@@ -240,7 +241,7 @@ export const AccountPage: React.FC = () => {
       } else {
         showToast.info("Đổi mật khẩu thành công, vui lòng đăng nhập lại.");
         authService.logout();
-        navigate("/");
+        navigate(ROUTES.ROOT);
       }
     } catch (error) {
       showToast.error(getFriendlyErrorMessage(error, "Đổi mật khẩu thất bại."));
@@ -261,7 +262,7 @@ export const AccountPage: React.FC = () => {
     if (res.isConfirmed) {
       authService.logout();
       showToast.info("Đã đăng xuất khỏi tài khoản.");
-      navigate("/");
+      navigate(ROUTES.ROOT);
     }
   };
 
@@ -303,11 +304,11 @@ export const AccountPage: React.FC = () => {
       <div className="hidden lg:inline">
         <Link
           to={ROUTES.ROOT}
-          aria-label="Quay lại FUSEFLIX"
+          aria-label={`Quay lại ${env.appName}`}
           className="inline-flex gap-5"
         >
           <ArrowLeft size={22} aria-hidden="true" />
-          <span>Quay lại FUSEFLIX</span>
+          <span>Quay lại {env.appName}</span>
         </Link>
       </div>
       <div className="lg:mt-2 space-y-8">
@@ -363,7 +364,7 @@ export const AccountPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3 w-full pt-4 border-t border-slate-100 dark:border-white/5">
                 <Link
-                  to="/favorites"
+                  to={ROUTES.FAVORITES}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 hover:bg-rose-500/10 border border-slate-200 dark:border-white/10 transition-colors text-center cursor-pointer group"
                 >
                   <span className="text-base font-black text-slate-900 dark:text-slate-100 group-hover:text-rose-500 flex items-center justify-center gap-1">
@@ -373,7 +374,7 @@ export const AccountPage: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/history"
+                  to={ROUTES.HISTORY}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 hover:bg-cyan-500/10 border border-slate-200 dark:border-white/10 transition-colors text-center cursor-pointer group"
                 >
                   <span className="text-base font-black text-slate-900 dark:text-slate-100 group-hover:text-[#00F0FF] flex items-center justify-center gap-1">

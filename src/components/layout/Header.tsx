@@ -1,3 +1,4 @@
+import { ROUTES, routeTo } from '../../config/routes.config';
 import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -24,7 +25,6 @@ import { useAuthModal } from "../../modules/auth/context/AuthModalContext";
 import { authService } from "../../modules/auth/services/authService";
 import { subscribeAuthChanged } from "../../utils/authEvents";
 import { MobileDrawer } from "./MobileDrawer";
-import { ROUTES } from "../../config/routes.config";
 import { favoriteService } from "../../modules/favorites/services/favoriteService";
 import { movieService } from "../../modules/movies/services/movieService";
 import type { GenreDto } from "../../modules/movies/types/movie.types";
@@ -77,12 +77,12 @@ export const Header: React.FC = () => {
     },
     {
       label: "Phim Lẻ",
-      to: "/movies?type=SINGLE",
+      to: routeTo.movies({ type: 'SINGLE' }),
       isActive: currentMovieType === "SINGLE",
     },
     {
       label: "Phim Bộ",
-      to: "/movies?type=SERIES",
+      to: routeTo.movies({ type: 'SERIES' }),
       isActive: currentMovieType === "SERIES",
     },
   ];
@@ -258,7 +258,7 @@ export const Header: React.FC = () => {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/movies?search=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(routeTo.movies({ search: searchQuery.trim() }));
     }
   };
 
@@ -266,7 +266,7 @@ export const Header: React.FC = () => {
     authService.logout();
     setIsAuthenticated(false);
     setIsUserMenuOpen(false);
-    navigate("/");
+    navigate(ROUTES.ROOT);
   };
 
   return (
@@ -371,7 +371,7 @@ export const Header: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setIsGenresOpen(false);
-                        navigate(`/movies?genreId=${encodeURIComponent(g.id)}`);
+                        navigate(routeTo.movies({ genreId: g.id }));
                       }}
                       className="flex items-center gap-2.5 text-left min-h-11 px-2.5 py-2 rounded-xl border border-transparent hover:bg-blue-50/80 dark:hover:bg-[#00F0FF]/10 hover:border-blue-200/70 dark:hover:border-[#00F0FF]/30 transition-all group cursor-pointer"
                     >
@@ -389,7 +389,7 @@ export const Header: React.FC = () => {
 
             {/* Gói VIP PayOS Link */}
             <NavLink
-              to="/vip"
+              to={ROUTES.VIP}
               className={({ isActive }) =>
                 `relative px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center gap-1.5 ${
                   isActive
@@ -470,7 +470,7 @@ export const Header: React.FC = () => {
                         Thông báo
                       </h2>
                       <Link
-                        to="/notifications"
+                        to={ROUTES.NOTIFICATIONS}
                         onClick={() => setIsNotificationsOpen(false)}
                         className="text-sm text-sky-700 underline dark:text-cyan-300"
                       >
@@ -570,7 +570,7 @@ export const Header: React.FC = () => {
                     </div>
 
                     <Link
-                      to="/account"
+                      to={ROUTES.ACCOUNT}
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[#00F0FF] transition-colors"
                     >
@@ -579,7 +579,7 @@ export const Header: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/favorites"
+                      to={ROUTES.FAVORITES}
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-rose-500 transition-colors"
                     >
@@ -587,7 +587,7 @@ export const Header: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/history"
+                      to={ROUTES.HISTORY}
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-cyan-400 transition-colors"
                     >
@@ -596,7 +596,7 @@ export const Header: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/reports"
+                      to={ROUTES.REPORTS}
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-amber-500 transition-colors"
                     >
@@ -605,7 +605,7 @@ export const Header: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/account?tab=membership"
+                      to={routeTo.accountTab('membership')}
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-amber-600 dark:text-[#FFEE00] hover:bg-amber-50 dark:hover:bg-[#FFEE00]/10 transition-colors"
                     >

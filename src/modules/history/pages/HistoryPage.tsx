@@ -1,3 +1,4 @@
+import { ROUTES, routeTo } from '../../../config/routes.config';
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { History, Play, Trash2, Clock, Film, Sparkles, CheckCircle2 } from 'lucide-react';
@@ -113,7 +114,7 @@ export const HistoryPage: React.FC = () => {
               <Trash2 size={14} />
               <span>Xóa Lịch Sử</span>
             </Button>
-            <Link to="/movies">
+            <Link to={ROUTES.MOVIES}>
               <Button
                 variant="primary"
                 className="min-h-[40px] px-4 rounded-xl text-xs font-bold shadow-[0_0_15px_rgba(0,240,255,0.3)] cursor-pointer"
@@ -148,9 +149,9 @@ export const HistoryPage: React.FC = () => {
           title="Lịch Sử Xem Đang Trống"
           description="Bạn chưa xem bộ phim nào gần đây hoặc đã làm sạch lịch sử. Hãy bật ngay một siêu phẩm bom tấn để tự động lưu tiến độ xem tại đây!"
           actionLabel="Khám Phá Phim Đề Cử"
-          linkTo="/movies"
+          linkTo={ROUTES.MOVIES}
           secondaryLabel="Về Trang Chủ"
-          secondaryLinkTo="/"
+          secondaryLinkTo={ROUTES.ROOT}
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -178,7 +179,7 @@ export const HistoryPage: React.FC = () => {
 
                   {/* Nút Play Nổi Bật Trên Ảnh */}
                   <Link
-                    to={`/watch/${item.movieSlug}`}
+                    to={routeTo.watch(item.movieSlug)}
                     className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40"
                   >
                     <div className="w-12 h-12 rounded-full bg-[#00F0FF] text-[#070913] flex items-center justify-center shadow-[0_0_20px_#00F0FF] transform scale-75 group-hover:scale-100 transition-transform duration-300">
@@ -236,7 +237,7 @@ export const HistoryPage: React.FC = () => {
                   </div>
 
                   {/* Nút Tiếp Tục Xem */}
-                  <Link to={`/watch/${item.movieSlug}`}>
+                  <Link to={routeTo.watch(item.movieSlug)}>
                     <Button
                       variant="primary"
                       className="w-full min-h-[38px] text-xs font-bold flex items-center justify-center gap-2 shadow-[0_0_12px_rgba(0,240,255,0.25)] hover:shadow-[0_0_20px_rgba(0,240,255,0.45)] cursor-pointer"

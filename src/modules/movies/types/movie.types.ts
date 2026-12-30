@@ -11,7 +11,6 @@ export interface CastMember {
   avatarUrl?: string;
 }
 
-/** Thể loại trả về từ backend (`GenreResult`). */
 export interface GenreDto {
   id: string;
   name: string;
@@ -20,7 +19,6 @@ export interface GenreDto {
   description?: string;
   status?: string;
 }
-
 export interface MovieActorDto {
   actorId?: string;
   name: string;
@@ -30,16 +28,14 @@ export interface MovieActorDto {
   characterName?: string;
   orderIndex?: number;
 }
-
 export interface EpisodeDto {
   id: string;
   episodeNumber: number;
   title?: string;
   description?: string;
-  duration?: number; // seconds
+  duration?: number;
   thumbnailUrl?: string;
 }
-
 export interface PublicEpisodeDto extends Omit<EpisodeDto, "id"> {
   id?: string;
   status?: string;
@@ -53,7 +49,7 @@ export interface MovieDto {
   originalTitle?: string;
   description?: string;
   releaseYear?: number;
-  duration?: number; // seconds
+  duration?: number;
   director?: string;
   movieActors?: MovieActorDto[];
   country?: string;
@@ -79,7 +75,6 @@ export interface MovieDto {
   updatedAt?: string;
 }
 
-/** Khớp `MovieDetailResult` (MovieResult + các trường chi tiết). */
 export interface MovieDetailDto extends MovieDto {
   rawFileKey?: string;
   masterPlaylistKey?: string;
@@ -88,7 +83,6 @@ export interface MovieDetailDto extends MovieDto {
   isFavorite?: boolean | null;
 }
 
-/** Khớp `FeaturedMoviesResult` của backend. */
 export interface FeaturedMoviesDto {
   hero: MovieDto[];
   trending: MovieDto[];
@@ -101,10 +95,10 @@ export interface Movie {
   title: string;
   originalTitle?: string;
   slug: string;
-  synopsis: string;
+  description: string;
   posterUrl: string;
   backdropUrl: string;
-  videoUrl?: string;
+  trailerUrl?: string;
   movieType: MovieType;
   ageRating: AgeRating;
   quality: VideoQuality;
@@ -157,10 +151,10 @@ export function mapMovie(dto: MovieDto): Movie {
     title: dto.title,
     originalTitle: dto.originalTitle,
     slug: dto.slug,
-    synopsis: dto.description ?? "",
+    description: dto.description ?? "",
     posterUrl: dto.posterUrl ?? "",
     backdropUrl: dto.backdropUrl ?? "",
-    videoUrl: dto.trailerUrl,
+    trailerUrl: dto.trailerUrl,
     movieType: dto.movieType,
     ageRating: dto.ageRating,
     quality: pickQuality(qualities),

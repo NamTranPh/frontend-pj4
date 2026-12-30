@@ -1,6 +1,7 @@
 import React from 'react';
 import { Film, Sparkles, Shield, Zap, Flame } from 'lucide-react';
 import { AuthMode } from '../types/auth.types';
+import { env } from '../../../config/env';
 
 // Panel bên trái cho Desktop (khi ở chế độ Đăng Ký & Xác Thực OTP)
 export const DesktopShowcaseLeft: React.FC<{ mode: AuthMode }> = ({ mode }) => {
@@ -36,7 +37,7 @@ export const DesktopShowcaseLeft: React.FC<{ mode: AuthMode }> = ({ mode }) => {
         </div>
 
         <h3 className="text-2xl font-black uppercase tracking-tight text-transparent bg-clip-text bg-linear-to-r from-white via-slate-100 to-[#00F0FF] leading-snug drop-shadow-[0_0_15px_rgba(0,240,255,0.4)]">
-          {isVerify ? 'KÍCH HOẠT QUYỀN TRUY CẬP ĐIỆN ẢNH' : 'MỞ KHÓA THẾ GIỚI ĐIỆN ẢNH FUSEFLIX'}
+          {isVerify ? 'KÍCH HOẠT QUYỀN TRUY CẬP ĐIỆN ẢNH' : `MỞ KHÓA THẾ GIỚI ĐIỆN ẢNH ${env.appName}`}
         </h3>
 
         <p className="text-xs text-slate-300 leading-relaxed opacity-90">
@@ -152,7 +153,7 @@ export const MobileHeaderBanner: React.FC<{ mode: AuthMode }> = ({ mode }) => {
       default:
         return {
           tag: 'TRẢI NGHIỆM ĐIỆN ẢNH',
-          title: 'ĐĂNG NHẬP FUSEFLIX',
+          title: `ĐĂNG NHẬP ${env.appName}`,
           badge: '4K Ultra HD',
           icon: <Zap size={13} className="text-[#00F0FF]" />,
         };
@@ -167,7 +168,7 @@ export const MobileHeaderBanner: React.FC<{ mode: AuthMode }> = ({ mode }) => {
       <div className="absolute inset-0 z-0">
         <img
           src="/auth-bg.jpg"
-          alt="FUSEFLIX Cyberpunk Cinema"
+          alt={`${env.appName} Cyberpunk Cinema`}
           className="w-full h-full object-cover object-center opacity-65 scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070913]/95 via-[#070913]/50 to-[#070913]/30" />

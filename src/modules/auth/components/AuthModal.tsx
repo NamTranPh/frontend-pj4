@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { X } from 'lucide-react';
 import { AuthMode } from '../types/auth.types';
+import { env } from '../../../config/env';
 import {
   DesktopShowcaseLeft,
   DesktopShowcaseRight,
@@ -166,7 +167,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="absolute inset-0 z-0 overflow-hidden">
             <img
               src="/auth-bg.jpg"
-              alt="FUSEFLIX Cyberpunk Cinema"
+              alt={`${env.appName} Cyberpunk Cinema`}
               className="w-full h-full object-cover object-center opacity-70 scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#070913]/95 via-[#070913]/50 to-[#070913]/35" />

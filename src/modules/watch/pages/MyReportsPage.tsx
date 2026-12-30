@@ -5,6 +5,8 @@ import { reportService, type ReportDto, type ReportSortField } from '../services
 import { usePageMeta } from '../../../utils/usePageMeta';
 import { subscribeAuthChanged } from '../../../utils/authEvents';
 import { getErrorPresentation } from '../../../api/errorPresentation';
+import { env } from '../../../config/env';
+import { ROUTES } from '../../../config/routes.config';
 
 const statusText: Record<string, string> = {
   PENDING: 'Đang chờ xử lý',
@@ -35,7 +37,7 @@ const reasonText: Record<string, string> = {
 };
 
 export function MyReportsPage() {
-  usePageMeta('Báo lỗi đã gửi | FUSEFLIX', 'Theo dõi trạng thái các báo lỗi đã gửi.', '/reports');
+  usePageMeta(`Báo lỗi đã gửi | ${env.appName}`, 'Theo dõi trạng thái các báo lỗi đã gửi.', ROUTES.REPORTS);
   const { openLogin } = useAuthModal();
   const [authenticated, setAuthenticated] = useState(() => !!localStorage.getItem('accessToken'));
   useEffect(() => subscribeAuthChanged(() => setAuthenticated(!!localStorage.getItem('accessToken'))), []);

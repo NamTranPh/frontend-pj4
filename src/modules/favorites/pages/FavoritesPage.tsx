@@ -1,3 +1,4 @@
+import { ROUTES } from '../../../config/routes.config';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Trash2, Sparkles, Film } from 'lucide-react';
@@ -99,7 +100,7 @@ export const FavoritesPage: React.FC = () => {
               <Trash2 size={14} />
               <span>Xóa Tất Cả</span>
             </Button>
-            <Link to="/movies">
+            <Link to={ROUTES.MOVIES}>
               <Button
                 variant="primary"
                 className="min-h-[40px] px-4 rounded-xl text-xs font-bold shadow-[0_0_15px_rgba(0,240,255,0.3)] cursor-pointer"
@@ -134,9 +135,9 @@ export const FavoritesPage: React.FC = () => {
           title="Danh sách xem sau đang trống"
           description="Kho phim điện ảnh bom tấn và anime đang chờ bạn khám phá. Hãy chọn “Xem sau” trên phim để lưu vào danh sách này."
           actionLabel="Khám Phá Phim Ngay"
-          linkTo="/movies"
+          linkTo={ROUTES.MOVIES}
           secondaryLabel="Về Trang Chủ"
-          secondaryLinkTo="/"
+          secondaryLinkTo={ROUTES.ROOT}
         />
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">

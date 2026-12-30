@@ -1,3 +1,4 @@
+import { ROUTES, routeTo } from "../../../config/routes.config";
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
@@ -97,7 +98,7 @@ export const WatchPage: React.FC = () => {
 
   const handlePlaybackFatal = (kind: PlaybackFatalKind) => {
     if (kind === "membership") {
-      navigate("/vip");
+      navigate(ROUTES.VIP);
     } else if (kind === "auth") {
       openLogin();
     }
@@ -289,7 +290,7 @@ export const WatchPage: React.FC = () => {
       {/* Thanh Điều Hướng */}
       <div className="flex items-center justify-between">
         <Link
-          to={`/movies/${movie.slug}`}
+          to={routeTo.movie(movie.slug)}
           className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#0d1224] text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-[#00F0FF] border border-slate-200 dark:border-[#162038] hover:border-[#00F0FF]/40 transition-all cursor-pointer shadow-xs active:scale-95"
         >
           <ArrowLeft size={16} />
@@ -312,11 +313,11 @@ export const WatchPage: React.FC = () => {
         ref={playerContainerRef}
         className="scroll-mt-24 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.38fr)] xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.38fr)]"
       >
-        {isTrailerPlaying && movie.videoUrl ? (
-          isDirectVideoTrailer(movie.videoUrl) ? (
+        {isTrailerPlaying && movie.trailerUrl ? (
+          isDirectVideoTrailer(movie.trailerUrl) ? (
             <VideoPlayer
               title={`${movie.title} - Trailer`}
-              src={movie.videoUrl}
+              src={movie.trailerUrl}
               poster={movie.backdropUrl || movie.posterUrl}
               isCinemaMode={isCinemaMode}
             />
@@ -325,7 +326,7 @@ export const WatchPage: React.FC = () => {
               className={`w-full overflow-hidden rounded-2xl border border-slate-200 bg-black dark:border-[#162038] ${isCinemaMode ? "aspect-21/9 max-h-[85vh]" : "aspect-16/9"}`}
             >
               <iframe
-                src={getYoutubeEmbedUrl(movie.videoUrl) ?? movie.videoUrl}
+                src={getYoutubeEmbedUrl(movie.trailerUrl) ?? movie.trailerUrl}
                 title={`Trailer ${movie.title}`}
                 className="h-full w-full"
                 allow="autoplay; encrypted-media; picture-in-picture; web-share"
@@ -509,14 +510,14 @@ export const WatchPage: React.FC = () => {
               id="movie-description-heading"
               className="text-lg font-bold text-slate-900 dark:text-white"
             >
-              Nội dung phim
+              Nội dung
             </h2>
             <p
               className={`mt-2 whitespace-pre-line text-sm leading-7 text-slate-700 dark:text-slate-300 ${descriptionExpanded ? "" : "line-clamp-3"}`}
             >
-              {movie.synopsis || "Phim chưa có phần giới thiệu."}
+              {movie.description || "Phim chưa có phần mô tả."}
             </p>
-            {movie.synopsis.length > 220 && (
+            {movie.description.length > 220 && (
               <button
                 type="button"
                 aria-expanded={descriptionExpanded}
@@ -538,7 +539,7 @@ export const WatchPage: React.FC = () => {
             )}
           </section>
 
-          {movie.videoUrl && (
+          {movie.trailerUrl && (
             <MovieTrailer
               title={movie.title}
               poster={movie.backdropUrl || movie.posterUrl}

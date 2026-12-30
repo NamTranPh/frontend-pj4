@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, LogIn } from 'lucide-react';
-import { Button } from '../../../components/ui/Button';
-import { authService, getFriendlyErrorMessage } from '../services/authService';
+import React, { useState } from "react";
+import { Mail, Lock, Eye, EyeOff, LogIn } from "lucide-react";
+import { Button } from "../../../components/ui/Button";
+import { authService, getFriendlyErrorMessage } from "../services/authService";
+import { env } from "../../../config/env";
 
 interface LoginFormProps {
   onSwitchToRegister: () => void;
@@ -14,26 +15,31 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   onSwitchToForgotPassword,
   onSuccess,
 }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      setError('Vui lòng nhập đầy đủ email và mật khẩu');
+      setError("Vui lòng nhập đầy đủ email và mật khẩu");
       return;
     }
 
     setLoading(true);
-    setError('');
+    setError("");
     try {
       await authService.login({ email, password });
       onSuccess();
     } catch (err) {
-      setError(getFriendlyErrorMessage(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại.'));
+      setError(
+        getFriendlyErrorMessage(
+          err,
+          "Đăng nhập không thành công. Vui lòng kiểm tra lại.",
+        ),
+      );
     } finally {
       setLoading(false);
     }
@@ -45,11 +51,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         {/* Header Form */}
         <div className="space-y-1">
           <h2 className="text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <span>Đăng Nhập</span>
-            <span className="w-2 h-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF]" />
+            Đăng Nhập
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Chào mừng bạn trở lại với hệ thống FUSEFLIX
+            Chào mừng bạn trở lại với hệ thống {env.appName}
           </p>
         </div>
 
@@ -76,7 +81,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 placeholder="user@example.com"
                 className="w-full bg-slate-50 dark:bg-[#070913] border border-slate-200 dark:border-[#162038] focus:border-[#00A6FF] dark:focus:border-[#00F0FF] text-xs text-slate-900 dark:text-slate-100 rounded-xl pl-9 pr-3 py-2.5 outline-none transition-all focus:shadow-[0_0_10px_rgba(0,240,255,0.3)]"
               />
-              <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Mail
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
             </div>
           </div>
 
@@ -96,14 +104,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             </div>
             <div className="relative">
               <input
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 className="w-full bg-slate-50 dark:bg-[#070913] border border-slate-200 dark:border-[#162038] focus:border-[#00A6FF] dark:focus:border-[#00F0FF] text-xs text-slate-900 dark:text-slate-100 rounded-xl pl-9 pr-10 py-2.5 outline-none transition-all focus:shadow-[0_0_10px_rgba(0,240,255,0.3)]"
               />
-              <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Lock
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
@@ -127,13 +138,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
         {/* Switcher to Register */}
         <div className="text-center text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-200 dark:border-[#162038]">
-          Chưa có tài khoản FUSEFLIX?{' '}
+          Chưa có tài khoản {env.appName}?{" "}
           <button
             type="button"
             onClick={onSwitchToRegister}
             className="text-[#00A6FF] dark:text-[#00F0FF] font-black hover:underline cursor-pointer ml-1"
           >
-            Đăng ký thành viên mới →
+            Đăng ký thành viên mới
           </button>
         </div>
       </div>

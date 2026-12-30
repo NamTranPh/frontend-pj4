@@ -1,3 +1,4 @@
+import { ROUTES, routeTo } from '../../config/routes.config';
 import React, { useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -53,7 +54,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
   const drawerRef = useRef<HTMLDivElement>(null);
 
   const currentMovieType =
-    location.pathname === '/movies'
+    location.pathname === ROUTES.MOVIES
       ? new URLSearchParams(location.search).get('type')?.toUpperCase() ?? null
       : null;
   const isSingleActive = currentMovieType === 'SINGLE';
@@ -84,7 +85,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 
   const handleGenreClick = (genre: GenreDto) => {
     onClose();
-    navigate(`/movies?genreId=${encodeURIComponent(genre.id)}`);
+    navigate(routeTo.movies({ genreId: genre.id }));
   };
 
   return (
@@ -109,7 +110,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
       >
         {/* Header Drawer: Logo & Nút Đóng */}
         <div className="h-18 px-5 flex items-center justify-between border-b border-slate-200 dark:border-[#162038] shrink-0">
-          <Link to="/" onClick={onClose} className="flex items-center gap-2.5 group">
+          <Link to={ROUTES.ROOT} onClick={onClose} className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl bg-linear-to-br from-[#00F0FF] via-[#00A6FF] to-[#9D00FF] p-0.5 shadow-[0_0_12px_rgba(0,240,255,0.4)]">
               <div className="w-full h-full bg-[#070913] rounded-[10px] flex items-center justify-center text-[#00F0FF]">
                 <Film size={20} />
@@ -178,7 +179,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               </div>
 
               <Link
-                to="/account"
+                to={ROUTES.ACCOUNT}
                 onClick={onClose}
                 className="flex items-center gap-2 py-2 px-3 rounded-xl bg-slate-100 dark:bg-white/5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:text-[#00F0FF] border border-slate-200 dark:border-white/10"
               >
@@ -187,14 +188,14 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 
               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/60 dark:border-white/10">
                 <Link
-                  to="/favorites"
+                  to={ROUTES.FAVORITES}
                   onClick={onClose}
                   className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white dark:bg-[#0d1224] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-500 border border-slate-200 dark:border-[#162038]"
                 >
                   <Heart size={14} className="text-rose-500" /> Danh sách xem sau
                 </Link>
                 <Link
-                  to="/history"
+                  to={ROUTES.HISTORY}
                   onClick={onClose}
                   className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white dark:bg-[#0d1224] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-400 border border-slate-200 dark:border-[#162038]"
                 >
@@ -238,14 +239,14 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/60 dark:border-white/10">
                 <Link
-                  to="/favorites"
+                  to={ROUTES.FAVORITES}
                   onClick={onClose}
                   className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white dark:bg-[#070913] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-500 border border-slate-200 dark:border-[#162038]"
                 >
                   <Heart size={14} className="text-rose-500" /> Danh sách xem sau
                 </Link>
                 <Link
-                  to="/history"
+                  to={ROUTES.HISTORY}
                   onClick={onClose}
                   className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white dark:bg-[#070913] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-400 border border-slate-200 dark:border-[#162038]"
                 >
@@ -263,7 +264,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 
             <nav className="flex flex-col gap-1 pt-1">
               <NavLink
-                to="/"
+                to={ROUTES.ROOT}
                 end
                 onClick={onClose}
                 className={({ isActive }) =>
@@ -282,7 +283,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               </NavLink>
 
               <Link
-                to="/movies?type=SINGLE"
+                to={routeTo.movies({ type: 'SINGLE' })}
                 onClick={onClose}
                 aria-current={isSingleActive ? 'page' : undefined}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition-all min-h-[44px] ${
@@ -299,7 +300,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               </Link>
 
               <Link
-                to="/movies?type=SERIES"
+                to={routeTo.movies({ type: 'SERIES' })}
                 onClick={onClose}
                 aria-current={isSeriesActive ? 'page' : undefined}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition-all min-h-[44px] ${
@@ -316,7 +317,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               </Link>
 
               <NavLink
-                to="/vip"
+                to={ROUTES.VIP}
                 onClick={onClose}
                 className={({ isActive }) =>
                   `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all min-h-[44px] ${

@@ -1,3 +1,4 @@
+import { ROUTES } from '../../../config/routes.config';
 import type React from "react";
 import { Link } from "react-router-dom";
 import { Crown, Check } from "lucide-react";
@@ -21,7 +22,7 @@ export function MembershipTab({ membership, loadingMembership }: Props) {
                     Thông tin gói VIP đang kích hoạt trên tài khoản của bạn
                   </p>
                 </div>
-                <Link to="/vip">
+                <Link to={ROUTES.VIP}>
                   <Button
                     variant="primary"
                     className="min-h-[40px] px-5 rounded-xl text-xs font-bold shadow-[0_0_15px_rgba(255,238,0,0.3)] bg-linear-to-r from-amber-500 to-[#FFEE00] text-slate-950 cursor-pointer"
