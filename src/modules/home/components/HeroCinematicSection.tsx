@@ -95,8 +95,23 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
     }
   }, [isMuted]);
 
+  useEffect(() => {
+    setIsVideoReady(false);
+    const video = videoRef.current;
+    if (!video || !trailerVideoUrl) return;
+    let active = true;
+    void video.play().catch(() => {
+      if (active) setIsVideoReady(false);
+    });
+    return () => {
+      active = false;
+      video.pause();
+    };
+  }, [trailerVideoUrl, activeMovie?.id]);
+
   const handleNext = useCallback(() => {
     if (isAnimating || total <= 1) return;
+    videoRef.current?.pause();
     setIsAnimating(true);
     setIsVideoReady(false);
     setPrevIndex(activeIndex);
@@ -109,6 +124,7 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
 
   const handlePrev = useCallback(() => {
     if (isAnimating || total <= 1) return;
+    videoRef.current?.pause();
     setIsAnimating(true);
     setIsVideoReady(false);
     setPrevIndex(activeIndex);
@@ -121,6 +137,7 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
 
   const handleSelectIndex = (index: number) => {
     if (index === activeIndex || isAnimating) return;
+    videoRef.current?.pause();
     setIsAnimating(true);
     setIsVideoReady(false);
     setPrevIndex(activeIndex);
@@ -222,7 +239,9 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
             muted={isMuted}
             playsInline
             preload="auto"
-            onCanPlay={() => setIsVideoReady(true)}
+            onPlaying={() => setIsVideoReady(true)}
+            onPause={() => setIsVideoReady(false)}
+            onWaiting={() => setIsVideoReady(false)}
             onError={() => setIsVideoReady(false)}
             className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ${
               isVideoReady ? "opacity-100" : "opacity-0"
@@ -246,7 +265,7 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
       {/* 2. Nội dung Banner */}
       <div className="site-container hero-content relative z-10 flex h-full min-w-0 flex-col justify-between py-[clamp(1.5rem,3vh,3rem)]">
         <div className="flex items-center justify-end">
-          {trailerVideoUrl && (
+          {trailerVideoUrl && isVideoReady && (
             <button
               onClick={() => setIsMuted(!isMuted)}
               className="p-2.5 rounded-full bg-black/50 hover:bg-[#00F0FF]/20 text-slate-300 hover:text-[#00F0FF] border border-white/10 hover:border-[#00F0FF]/40 backdrop-blur-md transition-all cursor-pointer shadow-md"
