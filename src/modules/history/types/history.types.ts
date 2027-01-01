@@ -4,7 +4,6 @@ export interface WatchHistoryDto {
   movieSlug: string;
   movieTitle: string;
   posterUrl: string;
-  backdropUrl?: string | null;
   episodeId: string | null;
   episodeNumber: number | null;
   episodeTitle: string | null;

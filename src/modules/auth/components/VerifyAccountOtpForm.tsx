@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { OtpSixBoxes } from './OtpSixBoxes';
 import { Button } from '../../../components/ui/Button';
-import { authService, getFriendlyErrorMessage } from '../services/authService';
+import { authService } from '../services/authService';
+import { getFriendlyErrorMessage } from '../../../api/errorPresentation';
 
 interface VerifyAccountOtpFormProps {
   email: string;

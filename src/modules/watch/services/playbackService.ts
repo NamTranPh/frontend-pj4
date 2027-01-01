@@ -6,7 +6,7 @@ import { env } from '../../../config/env';
 function resolvePlaybackUrl(result: PlayContentResult): PlayContentResult {
   return {
     ...result,
-    playbackUrl: new URL(result.playbackUrl, new URL(env.apiUrl).origin).toString(),
+    playbackUrl: new URL(result.playbackUrl, new URL(env.apiUrl, window.location.origin).origin).toString(),
   };
 }
 

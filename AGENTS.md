@@ -379,6 +379,8 @@ Mọi dự án phải có các UI Primitives tối thiểu sau trong `src/compon
 
 ## 17. Khớp nối Contract API Backend Spring Boot (ApiResponseDto)
 
+`duration` của movie và episode trong API backend là số giây. Chỉ chuyển sang phút ở view model hoặc khi render giao diện; không gán thẳng `duration` API vào trường `durationMinutes`.
+
 Backend Spring Boot trả về cấu trúc phẳng (`ApiResponseDto`):
 
 ```typescript

@@ -6,13 +6,18 @@ import {
 } from "./notificationService";
 import { useAuthModal } from "../auth/context/AuthModalContext";
 import { usePageMeta } from "../../utils/usePageMeta";
+import { env } from '../../config/env';
+import { ROUTES } from '../../config/routes.config';
 import { subscribeAuthChanged } from "../../utils/authEvents";
+import { Check, Ellipsis, Trash2 } from "lucide-react";
+import { useNavigate } from 'react-router-dom';
 
 export function NotificationsPage() {
+  const navigate = useNavigate();
   usePageMeta(
-    "Thông báo | FUSEFLIX",
+    `Thông báo | ${env.appName}`,
     "Danh sách thông báo của tài khoản.",
-    "/notifications",
+    ROUTES.NOTIFICATIONS,
   );
   const { openLogin } = useAuthModal();
   const [page, setPage] = useState(1);
@@ -23,6 +28,7 @@ export function NotificationsPage() {
   const [error, setError] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [menuId, setMenuId] = useState<string | null>(null);
   const [authenticated, setAuthenticated] = useState(
     () => !!localStorage.getItem("accessToken"),
   );
@@ -67,17 +73,47 @@ export function NotificationsPage() {
     return () => window.clearInterval(timer);
   }, [authenticated]);
 
-  const markRead = async (id: string) => {
+  const setReadState = async (item: NotificationDto) => {
     if (busyId) return;
-    setBusyId(id);
+    const nextIsRead = !item.isRead;
+    setBusyId(item.id);
+    setMenuId(null);
     try {
-      await notificationService.markRead(id);
+      if (nextIsRead) await notificationService.markRead(item.id);
+      else await notificationService.markUnread(item.id);
       setRefresh((value) => value + 1);
       window.dispatchEvent(new Event("notifications-changed"));
     } catch {
       setError(true);
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const deleteNotification = async (id: string) => {
+    if (busyId) return;
+    setBusyId(id);
+    setMenuId(null);
+    try {
+      await notificationService.delete(id);
+      setRefresh((value) => value + 1);
+      window.dispatchEvent(new Event("notifications-changed"));
+    } catch {
+      setError(true);
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const openNotification = async (item: NotificationDto) => {
+    if (!item.isRead) {
+      try {
+        await notificationService.markRead(item.id);
+        window.dispatchEvent(new Event('notifications-changed'));
+        setRefresh(value => value + 1);
+      } catch { setError(true); }
+    }
+    if (item.type === 'SYSTEM' && item.referenceType === 'COMMENT' && item.referenceId) {
+      navigate(`${ROUTES.MY_COMMENTS}?commentId=${encodeURIComponent(item.referenceId)}`);
     }
   };
   return (
@@ -145,13 +181,10 @@ export function NotificationsPage() {
           ) : (
             <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white dark:divide-[#162038] dark:border-[#162038] dark:bg-[#0d1224]">
               {items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex flex-wrap items-start justify-between gap-3 p-5"
-                >
-                  <div>
-                    <p className="font-semibold text-slate-900 dark:text-white">
-                      {item.title}
+                <li key={item.id} className={`flex flex-wrap items-start justify-between gap-3 p-5 ${item.isRead ? "" : "bg-sky-50/60 dark:bg-cyan-500/5"}`}>
+                  <button type="button" onClick={() => void openNotification(item)} className="min-w-0 flex-1 text-left">
+                    <p className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                      {item.title}{!item.isRead && <span className="h-2 w-2 rounded-full bg-cyan-500" aria-label="Chưa đọc" />}
                     </p>
                     <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
                       {item.content}
@@ -159,16 +192,39 @@ export function NotificationsPage() {
                     <time className="text-xs text-slate-500 dark:text-slate-400">
                       {new Date(item.createdAt).toLocaleString("vi-VN")}
                     </time>
-                  </div>
-                  {!item.isRead && (
-                    <Button
-                      variant="outline"
+                  </button>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      aria-label={`Tùy chọn thông báo: ${item.title}`}
+                      aria-expanded={menuId === item.id}
                       disabled={busyId === item.id}
-                      onClick={() => void markRead(item.id)}
+                      onClick={() => setMenuId((current) => current === item.id ? null : item.id)}
+                      className="rounded-full p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-white/10"
                     >
-                      {busyId === item.id ? "Đang cập nhật…" : "Đánh dấu đã đọc"}
-                    </Button>
-                  )}
+                      <Ellipsis size={18} />
+                    </button>
+                    {menuId === item.id && (
+                      <div className="absolute right-0 top-full z-10 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-[#263754] dark:bg-[#131c2e]">
+                        <button
+                          type="button"
+                          onClick={() => void setReadState(item)}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-slate-800 hover:bg-slate-100 dark:text-white dark:hover:bg-white/10"
+                        >
+                          <Check size={15} />
+                          {item.isRead ? "Đánh dấu chưa đọc" : "Đánh dấu đã đọc"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void deleteNotification(item.id)}
+                          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                        >
+                          <Trash2 size={15} />
+                          Xóa thông báo
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

@@ -48,10 +48,19 @@ Trạng thái luôn có text/icon; không truyền đạt chỉ bằng màu. Ch�
 
 ## 5. Layout and navigation
 
+### Quy tắc responsive bắt buộc cho toàn bộ website
+
+- Dùng **chiều rộng CSS viewport**, không suy kích thước từ số inch màn hình. Bốn dải: điện thoại <640px, tablet 640–1023px, laptop 1024–1535px, PC ≥1536px. Breakpoint chỉ đổi cấu trúc khi thực sự thiếu chỗ; width, gap, padding và chữ phải co giãn liên tục trong mỗi dải.
+- Tất cả trang, layout và component phải theo cùng quy tắc này, kể cả trang sẽ thêm sau. Header, nội dung chính và Footer dùng chung trục `site-container` trong `src/index.css` với khoảng đệm hai bên theo Tailwind: `px-4 sm:px-6 md:px-8 lg:px-12 xl:px-[5vw]`. Từ `xl` trở lên, khoảng đệm tiếp tục tăng theo chiều rộng màn hình, không dừng ở một giá trị cố định. Không chặn chiều rộng container bằng một `max-width` cố định khiến lề tăng đột ngột trên màn lớn; giới hạn chiều dài dòng chữ riêng ở nội dung văn bản khi cần. Vùng nền/ảnh Hero được phép full viewport nhưng nội dung phải căn cùng trục. Tránh thêm `px-*` trên section đã nằm trong container khiến các phần lệch nhau; chỉ thêm khoảng đệm riêng khi có control nổi cần chừa chỗ. Không đặt `max-w-7xl` riêng rẽ tạo khoảng trống/lệch trục trên màn rộng.
+- Mọi grid/rail/card trong website phải tính width từ vùng chứa và co giãn cả ảnh, padding, gap, typography; không chỉ thay số cột theo breakpoint. Riêng rail phim desktop tại viewport 1920 và 2560 CSS px cùng có sáu slot. Width slot bằng `(railWidth - tổng gap) / 6`; màn hẹp thì ảnh 2:3, padding, gap và cỡ chữ cùng giảm. Chỉ hạ số slot khi kích thước tối thiểu để đọc/chạm không còn đủ. Nếu API có ít hơn sáu phim, giữ width slot và căn giữa nhóm; không phóng to card, không nhân bản phim để lấp rail.
+- Hero dùng cùng trục nội dung với các section bên dưới. Poster trong Hero co theo viewport và vùng cột, giữ tỷ lệ 2:3; khoảng dịch giữa các poster tính theo chiều rộng poster thay vì số pixel cố định. Poster chỉ hiển thị ảnh; tiêu đề phim nằm ở phần thông tin Hero.
+- Khi triển khai từng khu vực, kiểm tra cả phần tử bên trong: ảnh, chữ, khoảng cách, nút và vùng chạm đều co giãn theo vùng chứa. Ví dụ Header cho search co theo phần còn lại và thu nav vào drawer khi thiếu chỗ; Footer đổi số cột theo vùng chứa để tránh cột bị bó.
+- Không có overflow ngang ở body; rail được phép scroll trong chính vùng của nó. Kiểm tra 375, 768, 1024, 1280, 1536, 1920, 2560 CSS px cùng các độ rộng trung gian và zoom, ở dark/light.
+
 - Mobile `<640px`: một cột, drawer cho nav, player rộng đủ viewport, CTA/chạm ≥44px.
 - Tablet `640–1023px`: poster 2–3 cột, player 16:9, controls không phụ thuộc hover.
-- Laptop `1024–1279px`: shell/nav đầy đủ; watch player và episode panel theo hai cột khi đủ chỗ.
-- Desktop `≥1280px`: tận dụng không gian cho cinema mode và grid 5–6 cột.
+- Laptop `1024–1535px`: tận dụng chiều rộng khả dụng; chỉ dùng hai cột hoặc nav đầy đủ khi nội dung thực sự vừa.
+- PC `≥1536px`: tăng không gian cho nội dung và số slot phù hợp, nhưng vẫn giới hạn chiều rộng dễ đọc và giữ kích thước card co giãn.
 - Không khóa zoom; không tạo horizontal overflow toàn trang; vùng bảng/rail chỉ scroll cục bộ khi cần.
 - Giữ deep link, browser back và query URL cho search/filter/page; protected action mở auth dialog với return target nếu có.
 

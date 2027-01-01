@@ -85,13 +85,17 @@ interface RequestOptions extends RequestInit {
 
 class FetchClient {
   private baseUrl: string;
+  private refreshPromise: Promise<boolean> | null = null;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
   }
 
   private buildUrl(path: string, params?: Record<string, string | number | boolean | undefined>): string {
-    const url = new URL(path.startsWith('http') ? path : `${this.baseUrl}${path.startsWith('/') ? '' : '/'}${path}`);
+    const url = new URL(
+      path.startsWith('http') ? path : `${this.baseUrl}${path.startsWith('/') ? '' : '/'}${path}`,
+      window.location.origin,
+    );
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') {
@@ -146,7 +150,8 @@ class FetchClient {
     try {
       const response = await fetch(url, config);
 
-      if (response.status === 401) {
+      const errorPayload = response.ok ? null : await readErrorPayload(response);
+      if (response.status === 401 && !path.startsWith('/auth/') && errorPayload?.code !== 'playback_token_invalid') {
         // Tự động thử refresh token
         const refreshed = await this.refreshToken();
         if (refreshed) {
@@ -163,7 +168,7 @@ class FetchClient {
       }
 
       if (!response.ok) {
-        throw toApiError(response, await readErrorPayload(response));
+        throw toApiError(response, errorPayload ?? {});
       }
 
       return this.readData<T>(response);
@@ -179,6 +184,12 @@ class FetchClient {
   }
 
   async refreshToken(): Promise<boolean> {
+    if (this.refreshPromise) return this.refreshPromise;
+    this.refreshPromise = this.performRefreshToken().finally(() => { this.refreshPromise = null; });
+    return this.refreshPromise;
+  }
+
+  private async performRefreshToken(): Promise<boolean> {
     try {
       const res = await fetch(`${this.baseUrl}/auth/refresh-token`, {
         method: 'POST',

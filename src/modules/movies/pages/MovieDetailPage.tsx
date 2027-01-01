@@ -1,3 +1,5 @@
+import { ROUTES, routeTo } from "../../../config/routes.config";
+import { env } from "../../../config/env";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -12,6 +14,7 @@ import {
   User,
   Sparkles,
   Layers,
+  Crown,
 } from "lucide-react";
 import { movieService } from "../services/movieService";
 import { Movie } from "../types/movie.types";
@@ -41,9 +44,12 @@ export const MovieDetailPage: React.FC = () => {
   );
   const { openLogin } = useAuthModal();
   usePageMeta(
-    movie ? `${movie.title} | FUSEFLIX` : "Chi tiết phim | FUSEFLIX",
-    movie?.synopsis || "Thông tin phim, diễn viên và đánh giá trên FUSEFLIX.",
-    movie ? `/movies/${movie.slug}` : undefined,
+    movie
+      ? `${movie.title} | ${env.appName}`
+      : `Chi tiết phim | ${env.appName}`,
+    movie?.description ||
+      `Thông tin phim, diễn viên và đánh giá trên ${env.appName}.`,
+    movie ? routeTo.movie(movie.slug) : undefined,
   );
   useEffect(
     () =>
@@ -179,7 +185,7 @@ export const MovieDetailPage: React.FC = () => {
             Thử lại
           </Button>
         )}
-        <Link to="/movies">
+        <Link to={ROUTES.MOVIES}>
           <Button variant="primary" size="md">
             Quay lại kho phim
           </Button>
@@ -213,7 +219,7 @@ export const MovieDetailPage: React.FC = () => {
         {/* Nút Quay Lại Danh Sách (Touch Target >= 44px) */}
         <div className="absolute top-6 left-4 sm:left-8 z-20">
           <Link
-            to="/movies"
+            to={ROUTES.MOVIES}
             className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-black/40 hover:bg-[#00F0FF]/20 text-slate-200 hover:text-[#00F0FF] border border-white/15 hover:border-[#00F0FF]/40 backdrop-blur-md text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
           >
             <ArrowLeft size={16} /> Quay lại danh sách
@@ -234,9 +240,7 @@ export const MovieDetailPage: React.FC = () => {
               />
               {movie.isVip && (
                 <div className="absolute top-3 left-3 z-10">
-                  <Badge variant="vip" className="font-black shadow-md">
-                    VIP EXCLUSIVE
-                  </Badge>
+                  <span aria-label="Phim dành cho thành viên" className="inline-flex items-center rounded-full bg-amber-400 px-2 py-1 text-slate-950 shadow-md"><Crown size={16} aria-hidden="true" /></span>
                 </div>
               )}
             </div>
@@ -253,7 +257,7 @@ export const MovieDetailPage: React.FC = () => {
                 }`}
               >
                 <Heart size={16} className={isFavorite ? "fill-current" : ""} />
-                <span>{isFavorite ? "Đã Thích" : "Yêu Thích"}</span>
+                <span>Xem sau</span>
               </button>
 
               <button
@@ -271,9 +275,15 @@ export const MovieDetailPage: React.FC = () => {
           <div className="md:col-span-8 lg:col-span-9 space-y-6">
             {/* Badges Phân Loại & Đánh Giá */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <Badge variant="quality" className="font-black">
-                {movie.quality === "FOUR_K" ? "4K Ultra HD" : movie.quality}
-              </Badge>
+              {movie.videoQualities.map((quality) => (
+                <Badge key={quality} variant="quality" className="font-black">
+                  {quality === "FOUR_K"
+                    ? "4K Ultra HD"
+                    : quality === "FULL_HD"
+                      ? "Full HD"
+                      : "HD"}
+                </Badge>
+              ))}
               <Badge variant="type">
                 {movie.movieType === "SINGLE"
                   ? "Phim Lẻ Chiếu Rạp"
@@ -343,7 +353,7 @@ export const MovieDetailPage: React.FC = () => {
 
             {/* Nút Xem Phim Ngay Lớn (Touch Target >= 48px) */}
             <div className="pt-2">
-              <Link to={`/watch/${movie.slug}`}>
+              <Link to={routeTo.watch(movie.slug)}>
                 <Button
                   size="lg"
                   variant="glow"
@@ -362,7 +372,7 @@ export const MovieDetailPage: React.FC = () => {
                 <span>Tóm Tắt Cốt Truyện</span>
               </h3>
               <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
-                {movie.synopsis}
+                {movie.description}
               </p>
             </div>
 

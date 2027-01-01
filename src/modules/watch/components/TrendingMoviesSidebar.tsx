@@ -1,3 +1,4 @@
+import { routeTo } from '../../../config/routes.config';
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { movieService } from "../../movies/services/movieService";
@@ -22,7 +23,7 @@ export function TrendingMoviesSidebar({ type }: { type: Movie['movieType'] }) {
     setLoading(true);
     setFailed(false);
     void movieService
-      .getFeaturedMovies({ hero: 1, trending: 10, topRated: 1, type })
+      .getFeaturedMovies({ hero: 1, trending: 10, topRated: 1, type, signal: controller.signal })
       .then((featured) => {
         if (!controller.signal.aborted)
           setMovies(featured.trending.slice(0, 10));
@@ -73,7 +74,7 @@ export function TrendingMoviesSidebar({ type }: { type: Movie['movieType'] }) {
           {movies.map((movie, index) => (
             <li key={movie.id}>
               <Link
-                to={`/watch/${movie.slug}`}
+                to={routeTo.watch(movie.slug)}
                 className="group flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
               >
                 <span className="relative h-[82px] w-[132px] shrink-0 overflow-hidden rounded-xl bg-slate-200 dark:bg-black/40">

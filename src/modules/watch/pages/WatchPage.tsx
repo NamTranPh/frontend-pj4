@@ -1,3 +1,4 @@
+import { ROUTES, routeTo } from "../../../config/routes.config";
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
@@ -16,6 +17,8 @@ import {
   Film,
   ChevronDown,
   ChevronUp,
+  Flag,
+  Crown,
 } from "lucide-react";
 import { movieService } from "../../movies/services/movieService";
 import { Movie } from "../../movies/types/movie.types";
@@ -31,6 +34,7 @@ import {
   PlaybackFatalKind,
 } from "../hooks/usePlaybackSession";
 import { historyService } from "../../history/services/historyService";
+import { getErrorPresentation } from "../../../api/errorPresentation";
 import type { PublicEpisodeDto } from "../../movies/types/movie.types";
 import { favoriteService } from "../../favorites/services/favoriteService";
 import {
@@ -79,6 +83,9 @@ export const WatchPage: React.FC = () => {
   const [isTrailerPlaying, setIsTrailerPlaying] = useState(false);
   const playerContainerRef = React.useRef<HTMLDivElement>(null);
   const lastProgressSentAt = React.useRef(0);
+  const progressIdentityRef = React.useRef<string | null>(null);
+  const progressFailureRef = React.useRef<string | null>(null);
+  const playbackErrorCheckRef = React.useRef<string | null>(null);
   const { openLogin } = useAuthModal();
   const navigate = useNavigate();
 
@@ -96,10 +103,17 @@ export const WatchPage: React.FC = () => {
 
   const handlePlaybackFatal = (kind: PlaybackFatalKind) => {
     if (kind === "membership") {
-      navigate("/vip");
+      navigate(ROUTES.VIP);
     } else if (kind === "auth") {
       openLogin();
     }
+  };
+
+  const recheckPlaybackAfterPlayerError = () => {
+    const attemptKey = `${movie?.slug ?? ""}:${movie?.movieType === "SERIES" ? currentEpisode : "movie"}`;
+    if (playbackErrorCheckRef.current === attemptKey) return;
+    playbackErrorCheckRef.current = attemptKey;
+    session.retry();
   };
 
   // Phiên phát: gọi /play lấy luồng + token, tự gia hạn token mỗi 180s.
@@ -121,28 +135,36 @@ export const WatchPage: React.FC = () => {
 
   // Nạp dữ liệu phim từ slug
   useEffect(() => {
+    const controller = new AbortController();
     const fetchMovie = async () => {
-      if (!slug) return;
+      if (!slug) {
+        setLoadingMovie(false);
+        return;
+      }
       setLoadingMovie(true);
       setMovieError(false);
       try {
-        const data = await movieService.getMovieBySlug(slug);
+        const data = await movieService.getMovieBySlug(slug, controller.signal);
+        if (controller.signal.aborted) return;
         setMovie(data);
         if (data?.movieType === "SERIES") {
-          const result = await movieService.getEpisodes(slug);
+          const result = await movieService.getEpisodes(slug, controller.signal);
+          if (controller.signal.aborted) return;
           setEpisodes(result.filter((episode) => episode.status === "READY"));
           if (result[0]?.episodeNumber)
             setCurrentEpisode(result[0].episodeNumber);
         }
       } catch {
+        if (controller.signal.aborted) return;
         setMovie(null);
         setEpisodes([]);
         setMovieError(true);
       } finally {
-        setLoadingMovie(false);
+        if (!controller.signal.aborted) setLoadingMovie(false);
       }
     };
-    fetchMovie();
+    void fetchMovie();
+    return () => controller.abort();
   }, [slug]);
 
   useEffect(() => {
@@ -198,12 +220,12 @@ export const WatchPage: React.FC = () => {
       invalidateFavoriteSlugs();
       showToast(
         previous
-          ? "Đã bỏ phim khỏi danh sách yêu thích."
-          : "Đã thêm phim vào danh sách yêu thích.",
+          ? "Đã xóa phim khỏi danh sách xem sau."
+          : "Đã thêm phim vào danh sách xem sau.",
       );
     } catch {
       setIsFavorite(previous);
-      showToast("Chưa thể cập nhật danh sách yêu thích. Vui lòng thử lại.");
+      showToast("Chưa thể cập nhật danh sách xem sau. Vui lòng thử lại.");
     }
   };
 
@@ -288,7 +310,7 @@ export const WatchPage: React.FC = () => {
       {/* Thanh Điều Hướng */}
       <div className="flex items-center justify-between">
         <Link
-          to={`/movies/${movie.slug}`}
+          to={routeTo.movie(movie.slug)}
           className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#0d1224] text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-[#00F0FF] border border-slate-200 dark:border-[#162038] hover:border-[#00F0FF]/40 transition-all cursor-pointer shadow-xs active:scale-95"
         >
           <ArrowLeft size={16} />
@@ -311,11 +333,11 @@ export const WatchPage: React.FC = () => {
         ref={playerContainerRef}
         className="scroll-mt-24 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.38fr)] xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.38fr)]"
       >
-        {isTrailerPlaying && movie.videoUrl ? (
-          isDirectVideoTrailer(movie.videoUrl) ? (
+        {isTrailerPlaying && movie.trailerUrl ? (
+          isDirectVideoTrailer(movie.trailerUrl) ? (
             <VideoPlayer
               title={`${movie.title} - Trailer`}
-              src={movie.videoUrl}
+              src={movie.trailerUrl}
               poster={movie.backdropUrl || movie.posterUrl}
               isCinemaMode={isCinemaMode}
             />
@@ -324,7 +346,7 @@ export const WatchPage: React.FC = () => {
               className={`w-full overflow-hidden rounded-2xl border border-slate-200 bg-black dark:border-[#162038] ${isCinemaMode ? "aspect-21/9 max-h-[85vh]" : "aspect-16/9"}`}
             >
               <iframe
-                src={getYoutubeEmbedUrl(movie.videoUrl) ?? movie.videoUrl}
+                src={getYoutubeEmbedUrl(movie.trailerUrl) ?? movie.trailerUrl}
                 title={`Trailer ${movie.title}`}
                 className="h-full w-full"
                 allow="autoplay; encrypted-media; picture-in-picture; web-share"
@@ -344,24 +366,36 @@ export const WatchPage: React.FC = () => {
             initialPositionSeconds={session.resumePositionSeconds}
             error={session.error}
             onRetry={session.retry}
+            onPlaybackError={recheckPlaybackAfterPlayerError}
             onProgress={(positionSeconds, durationSeconds, force = false) => {
-              if (!isAuthenticated || !session.playbackSessionId || !movie.id)
+              if (!isAuthenticated || !session.playbackSessionId || !session.contentId || !session.contentType || !movie.id)
                 return;
+              if (isSeries !== (session.contentType === "EPISODE")) return;
+              const activeEpisodeId = episodes.find((episode) => episode.episodeNumber === currentEpisode)?.id;
+              if (isSeries && activeEpisodeId && activeEpisodeId !== session.contentId) return;
+              const identityKey = `${movie.id}:${currentEpisode}:${session.playbackSessionId}`;
+              if (progressIdentityRef.current !== identityKey) {
+                progressIdentityRef.current = identityKey;
+                progressFailureRef.current = null;
+                lastProgressSentAt.current = 0;
+              }
+              if (progressFailureRef.current === identityKey) return;
               if (!force && Date.now() - lastProgressSentAt.current < 15_000)
                 return;
               lastProgressSentAt.current = Date.now();
               void historyService
                 .saveProgress({
                   movieId: String(movie.id),
-                  episodeId:
-                    episodes.find(
-                      (episode) => episode.episodeNumber === currentEpisode,
-                    )?.id ?? null,
+                  episodeId: session.contentType === "EPISODE" ? session.contentId : null,
                   positionSeconds,
                   durationSeconds,
                   playbackSessionId: session.playbackSessionId,
                 })
-                .catch(() => undefined);
+                .catch((cause) => {
+                  if (progressIdentityRef.current !== identityKey || progressFailureRef.current === identityKey) return;
+                  progressFailureRef.current = identityKey;
+                  alertToast.error(getErrorPresentation(cause, "Không thể lưu tiến độ xem.").message ?? "Không thể lưu tiến độ xem.");
+                });
             }}
             onEnded={() => {
               if (isSeries && currentEpisode < totalEpisodes) {
@@ -402,7 +436,14 @@ export const WatchPage: React.FC = () => {
                   <Badge variant="type">
                     {isSeries ? "Phim bộ" : "Phim lẻ"}
                   </Badge>
-                  {movie.isVip && <Badge variant="vip">Dành cho VIP</Badge>}
+                  {movie.isVip && (
+                    <span
+                      aria-label="Phim dành cho thành viên"
+                      className="inline-flex items-center rounded-full bg-amber-400 px-2 py-1 text-slate-950"
+                    >
+                      <Crown size={16} aria-hidden="true" />
+                    </span>
+                  )}
                 </div>
                 <h1
                   id="watch-movie-title"
@@ -453,7 +494,7 @@ export const WatchPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void handleToggleFavorite()}
@@ -465,7 +506,7 @@ export const WatchPage: React.FC = () => {
                     className={isFavorite ? "fill-current" : ""}
                     aria-hidden="true"
                   />
-                  {isFavorite ? "Đã thích" : "Yêu thích"}
+                  Xem sau
                 </button>
                 <button
                   type="button"
@@ -474,6 +515,17 @@ export const WatchPage: React.FC = () => {
                 >
                   <Share2 size={17} aria-hidden="true" />
                   Chia sẻ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isAuthenticated) openLogin();
+                    else setReportOpen(true);
+                  }}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-amber-500 dark:border-[#24304a] dark:text-slate-200 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/10 dark:hover:text-amber-300"
+                >
+                  <Flag size={17} aria-hidden="true" />
+                  Báo lỗi
                 </button>
               </div>
             </div>
@@ -497,14 +549,14 @@ export const WatchPage: React.FC = () => {
               id="movie-description-heading"
               className="text-lg font-bold text-slate-900 dark:text-white"
             >
-              Nội dung phim
+              Nội dung
             </h2>
             <p
               className={`mt-2 whitespace-pre-line text-sm leading-7 text-slate-700 dark:text-slate-300 ${descriptionExpanded ? "" : "line-clamp-3"}`}
             >
-              {movie.synopsis || "Phim chưa có phần giới thiệu."}
+              {movie.description || "Phim chưa có phần mô tả."}
             </p>
-            {movie.synopsis.length > 220 && (
+            {movie.description.length > 220 && (
               <button
                 type="button"
                 aria-expanded={descriptionExpanded}
@@ -526,7 +578,7 @@ export const WatchPage: React.FC = () => {
             )}
           </section>
 
-          {movie.videoUrl && (
+          {movie.trailerUrl && (
             <MovieTrailer
               title={movie.title}
               poster={movie.backdropUrl || movie.posterUrl}

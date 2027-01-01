@@ -11,7 +11,18 @@ export interface CommentDto {
   replies: CommentDto[];
 }
 
+export interface MyCommentDto {
+  id: string; content: string; movieId: string; movieSlug: string | null; movieTitle: string | null;
+  posterUrl: string | null; episodeId: string | null; episodeNumber: number | null;
+  episodeTitle: string | null; parentId: string | null; likeCount: number;
+  isApproved: boolean; moderationReason: string | null; hiddenByParent: boolean;
+  createdAt: string; updatedAt: string | null;
+}
+
 export const commentService = {
+  mine(page = 1, limit = 10, signal?: AbortSignal) {
+    return fetchClient.get<PageResult<MyCommentDto>>('/me/comments', { page, limit, sortBy: 'createdAt', sortDir: 'desc' }, { signal });
+  },
   list(movieSlug: string, page = 1, limit = 20, episodeId?: string | null, signal?: AbortSignal) {
     return fetchClient.get<PageResult<CommentDto>>(`/movies/${encodeURIComponent(movieSlug)}/comments`, {
       page, limit, sortBy: 'createdAt', sortDir: 'desc', ...(episodeId ? { episodeId } : {}),

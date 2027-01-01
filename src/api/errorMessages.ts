@@ -1,4 +1,4 @@
-export const API_ERROR_MESSAGES: Record<string, string> = {
+﻿export const API_ERROR_MESSAGES: Record<string, string> = {
   username_required: "Vui lòng nhập tên đăng nhập.",
   password_required: "Vui lòng nhập mật khẩu.",
   password_incorrect: "Mật khẩu không chính xác.",
@@ -80,8 +80,9 @@ export const API_ERROR_MESSAGES: Record<string, string> = {
   payment_link_expired: "Liên kết thanh toán đã hết hạn. Vui lòng tạo đơn mới.",
   refund_not_found: "Không tìm thấy yêu cầu hoàn tiền.",
   refund_cannot_be_processed: "Yêu cầu hoàn tiền hiện không thể xử lý.",
-  refund_cannot_be_cancelled: "Yêu cầu hoàn tiền hiện không thể hủy.",
-  payment_order_not_refundable: "Giao dịch này không đủ điều kiện hoàn tiền.",
+  payment_order_not_refundable: "Đơn hàng không ở trạng thái có thể yêu cầu hoàn tiền.",
+  refund_window_expired: "Đã quá 24 giờ kể từ khi thanh toán thành công. Đơn hàng không còn đủ điều kiện yêu cầu hoàn tiền.",
+  refund_already_requested: "Đơn hàng này đã có yêu cầu hoàn tiền. Hãy xem trạng thái yêu cầu bên dưới.",
   episode_not_ready: "Tập phim chưa sẵn sàng để phát.",
   movie_not_single: "Nội dung này không phải phim lẻ.",
   movie_not_ready: "Phim chưa sẵn sàng để phát.",
@@ -100,8 +101,26 @@ export const API_ERROR_MESSAGES: Record<string, string> = {
   invalid_response:
     "Máy chủ trả về dữ liệu không hợp lệ. Vui lòng thử lại sau.",
 };
-
 export const DEFAULT_API_ERROR_MESSAGE = "Đã có lỗi xảy ra. Vui lòng thử lại.";
+
+const API_FIELD_MESSAGES: Record<string, string> = {
+  "Invalid email.": "Email không hợp lệ.",
+  "Email is required.": "Vui lòng nhập email.",
+  "Password is required.": "Vui lòng nhập mật khẩu.",
+  "Name is required.": "Vui lòng nhập tên.",
+};
+
+export function translateApiFieldMessage(value: string): string {
+  if (API_FIELD_MESSAGES[value]) return API_FIELD_MESSAGES[value];
+  const size = value.match(/size must be between (\d+) and (\d+)/i);
+  if (size) return `Độ dài phải từ ${size[1]} đến ${size[2]} ký tự.`;
+  const minimum = value.match(/must be greater than or equal to (\d+)/i);
+  if (minimum) return `Giá trị phải từ ${minimum[1]} trở lên.`;
+  if (/must not be blank|must not be empty|required/i.test(value))
+    return "Vui lòng nhập thông tin này.";
+  if (/email/i.test(value)) return "Email không hợp lệ.";
+  return "Giá trị không hợp lệ.";
+}
 
 export function getApiErrorMessage(code?: string): string {
   return code

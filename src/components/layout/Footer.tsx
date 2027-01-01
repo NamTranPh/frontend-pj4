@@ -1,10 +1,13 @@
 import { Mail, MessageSquare, Phone, Send, SquareFunction } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
+import { APP_CONFIG } from "../../config/app.config";
+import { env } from "../../config/env";
+import { ROUTES, routeTo } from "../../config/routes.config";
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-white/95 dark:bg-[#070913]/95 border-t border-slate-200 dark:border-[#162038] text-slate-600 dark:text-slate-400 text-xs py-14 px-4 sm:px-6 lg:px-8 mt-20 relative overflow-hidden transition-colors duration-300">
+    <footer className="bg-white/95 dark:bg-[#070913]/95 border-t border-slate-200 dark:border-[#162038] text-slate-600 dark:text-slate-400 text-xs py-14 mt-20 relative overflow-hidden transition-colors duration-300">
       <div
         aria-hidden="true"
         className="absolute top-0 left-0 right-0 h-[1px] bg-linear-to-r from-transparent via-[#00F0FF]/35 via-[#9D00FF]/30 to-transparent pointer-events-none"
@@ -15,7 +18,7 @@ export const Footer: React.FC = () => {
         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-linear-to-t from-[#00A6FF]/5 dark:from-[#00F0FF]/5 via-[#9D00FF]/5 to-transparent blur-3xl pointer-events-none"
       />
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 mb-12 relative z-10">
+      <div className="site-container grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8 xl:gap-10 mb-12 relative z-10">
         {/* Cột 1 */}
         <div className="space-y-4 md:col-span-1">
           <div className="flex items-center gap-2.5">
@@ -43,7 +46,7 @@ export const Footer: React.FC = () => {
           <ul className="space-y-2.5">
             <li>
               <Link
-                to="/movies?type=SINGLE"
+                to={routeTo.movies({ type: 'SINGLE' })}
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
                 Phim Lẻ Đặc Sắc
@@ -51,7 +54,7 @@ export const Footer: React.FC = () => {
             </li>
             <li>
               <Link
-                to="/movies?type=SERIES"
+                to={routeTo.movies({ type: 'SERIES' })}
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
                 Phim Bộ Truyền Hình Đặc Sắc
@@ -59,7 +62,7 @@ export const Footer: React.FC = () => {
             </li>
             <li>
               <Link
-                to="/movies"
+                to={ROUTES.MOVIES}
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
                 Bảng Xếp Hạng Thịnh Hành
@@ -76,35 +79,35 @@ export const Footer: React.FC = () => {
           <ul className="space-y-2.5">
             <li>
               <Link
-                to="/vip"
+                to={ROUTES.VIP}
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
                 Đặc quyền hội viên VIP
               </Link>
             </li>
             <li>
-              <a
-                href="#rules"
+              <Link
+                to={ROUTES.RULES}
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
                 Điều Khoản Dịch Vụ
-              </a>
+              </Link>
             </li>
             <li>
-              <a
-                href="#privacy"
+              <Link
+                to={ROUTES.POLICY}
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
                 Chính Sách Bảo Mật Dữ Liệu
-              </a>
+              </Link>
             </li>
             <li>
-              <a
-                href="#faq"
+              <Link
+                to={ROUTES.FAQ}
                 className="hover:text-[#00A6FF] dark:hover:text-[#00F0FF] hover:translate-x-1 inline-block transition-all"
               >
                 Câu Hỏi Thường Gặp (FAQ)
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
@@ -120,23 +123,23 @@ export const Footer: React.FC = () => {
               <div className="w-6 h-6 rounded-lg bg-blue-500/10 dark:bg-[#00F0FF]/15 flex items-center justify-center text-[#00A6FF] dark:text-[#00F0FF] shrink-0">
                 <Phone size={14} />
               </div>
-              <Link
-                to="tel:0869295732"
+              <a
+                href={`tel:${APP_CONFIG.contact.phone}`}
                 className="hover:text-cyan-400 font-semibold transition-all"
               >
-                0869295732
-              </Link>
+                {APP_CONFIG.contact.phone}
+              </a>
             </div>
             <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
               <div className="w-6 h-6 rounded-lg bg-purple-500/10 dark:bg-[#9D00FF]/15 flex items-center justify-center text-[#9D00FF] shrink-0">
                 <Mail size={14} />
               </div>
-              <Link
-                to="mailto:admin@gmail.com"
+              <a
+                href={`mailto:${APP_CONFIG.contact.email}`}
                 className="hover:text-purple-400 font-semibold transition-all"
               >
-                admin@gmail.com
-              </Link>
+                {APP_CONFIG.contact.email}
+              </a>
             </div>
           </div>
 
@@ -146,7 +149,7 @@ export const Footer: React.FC = () => {
             </span>
             <div className="flex items-center gap-2">
               <a
-                href="https://discord.com"
+                href={APP_CONFIG.social.discord}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Discord Community"
@@ -155,7 +158,7 @@ export const Footer: React.FC = () => {
                 <MessageSquare size={15} />
               </a>
               <a
-                href="https://telegram.org"
+                href={APP_CONFIG.social.telegram}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Telegram Channel"
@@ -164,7 +167,7 @@ export const Footer: React.FC = () => {
                 <Send size={15} />
               </a>
               <a
-                href="https://github.com"
+                href={APP_CONFIG.social.github}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub Repository"
@@ -177,12 +180,12 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto pt-6 border-t border-slate-300 dark:border-[#162038] flex flex-col items-center justify-center text-center sm:text-left relative z-10 gap-1.5">
+      <div className="site-container pt-6 border-t border-slate-300 dark:border-[#162038] flex flex-col items-center justify-center text-center sm:text-left relative z-10 gap-1.5">
         <span className="text-slate-500 dark:text-slate-400 text-xs">
           Người đại diện: Trần Phương Nam
         </span>
         <span className="text-slate-500 dark:text-slate-400 text-xs">
-          © {new Date().getFullYear()} FUSEFLIX. All rights reserved.
+          © {new Date().getFullYear()} {env.appName}. All rights reserved.
         </span>
       </div>
     </footer>

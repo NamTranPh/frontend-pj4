@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
-import { ApiError } from '../../../api/fetchClient';
-import { showToast } from '../../../utils/alert';
-import { playbackService } from '../services/playbackService';
+import { useEffect, useRef, useState } from "react";
+import { ApiError } from "../../../api/fetchClient";
+import { showToast } from "../../../utils/alert";
+import { playbackService } from "../services/playbackService";
+import type { PlaybackContentType } from "../types/playback.types";
 
 /** TTL backend = 300s; refresh trước khi hết hạn ở giây 180. */
 const REFRESH_INTERVAL_MS = 180_000;
 /** Retry network: 5s → 15s → 30s (tối đa 3 lần), tránh spam API. */
 const NETWORK_RETRY_DELAYS_MS = [5_000, 15_000, 30_000];
 
-export type PlaybackFatalKind = 'auth' | 'membership' | 'unknown';
+export type PlaybackFatalKind = "auth" | "membership" | "unknown";
 
 interface UsePlaybackSessionParams {
   movieSlug?: string;
@@ -20,7 +21,7 @@ interface UsePlaybackSessionParams {
 }
 
 function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError';
+  return error instanceof DOMException && error.name === "AbortError";
 }
 
 /**
@@ -37,9 +38,10 @@ export function usePlaybackSession({
   isAuthenticated,
   onFatal,
 }: UsePlaybackSessionParams) {
-  const tokenRef = useRef<string>('');
+  const tokenRef = useRef<string>("");
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
-  const [playbackSessionId, setPlaybackSessionId] = useState<string | null>(null);
+  const [identity, setIdentity] = useState<{ key: string; contentId: string; contentType: PlaybackContentType; playbackSessionId: string } | null>(null);
+  const requestKey = `${movieSlug ?? ""}:${episodeNumber ?? "movie"}`;
   const [resumePositionSeconds, setResumePositionSeconds] = useState(0);
   const [tokenVersion, setTokenVersion] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -50,9 +52,9 @@ export function usePlaybackSession({
   onFatalRef.current = onFatal;
 
   useEffect(() => {
-    tokenRef.current = '';
+    tokenRef.current = "";
     setPlaybackUrl(null);
-    setPlaybackSessionId(null);
+    setIdentity(null);
     setResumePositionSeconds(0);
     setTokenVersion(0);
     setError(null);
@@ -89,28 +91,35 @@ export function usePlaybackSession({
 
     const request = () =>
       episodeNumber != null
-        ? playbackService.playEpisode(movieSlug, episodeNumber, { signal: controller.signal })
+        ? playbackService.playEpisode(movieSlug, episodeNumber, {
+            signal: controller.signal,
+          })
         : playbackService.playMovie(movieSlug, { signal: controller.signal });
 
     const handleFailure = (err: unknown, isInitialLoad: boolean) => {
       if (err instanceof ApiError) {
         if (err.status === 401) {
-          fatal('auth', 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+          fatal("auth", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
           return;
         }
         if (err.status === 403) {
-          fatal('membership', err.message || 'Bạn không có quyền xem phim này.');
+          const accessMessage =
+            err.code === "membership_required" ||
+            err.code === "membership_expired"
+              ? "Quyền xem VIP của bạn không còn hiệu lực. Nếu yêu cầu hoàn tiền vừa được duyệt, quyền xem đã kết thúc theo trạng thái hoàn tiền."
+              : err.message || "Bạn không có quyền xem phim này.";
+          fatal("membership", accessMessage);
           return;
         }
-        const message = err.message || 'Không thể lấy luồng phát video.';
+        const message = err.message || "Không thể lấy luồng phát video.";
         if (isInitialLoad) setError(message);
-        else fatal('unknown', message);
+        else fatal("unknown", message);
         return;
       }
 
       // Lỗi mạng (TypeError / abort khác / server lỗi 5xx không có body...)
       if (isInitialLoad) {
-        setError('Không thể kết nối máy chủ. Vui lòng thử lại.');
+        setError("Không thể kết nối máy chủ. Vui lòng thử lại.");
         return;
       }
       if (networkAttempt < NETWORK_RETRY_DELAYS_MS.length) {
@@ -118,7 +127,10 @@ export function usePlaybackSession({
         networkAttempt += 1;
         scheduleRefresh(delay);
       } else {
-        fatal('unknown', 'Mất kết nối mạng. Đã dừng phát, vui lòng thử lại sau.');
+        fatal(
+          "unknown",
+          "Mất kết nối mạng. Đã dừng phát, vui lòng thử lại sau.",
+        );
       }
     };
 
@@ -129,7 +141,8 @@ export function usePlaybackSession({
         const result = await request();
         if (disposed) return;
         tokenRef.current = result.playbackToken;
-        setPlaybackSessionId(result.playbackSessionId);
+        // /play gia hạn token HLS; phiên đếm lượt xem ban đầu vẫn còn hiệu lực.
+        setIdentity((current) => current?.key === requestKey ? current : { key: requestKey, contentId: result.contentId, contentType: result.contentType, playbackSessionId: result.playbackSessionId });
         setResumePositionSeconds(result.resumePositionSeconds ?? 0);
         networkAttempt = 0;
         setTokenVersion((version) => version + 1);
@@ -150,7 +163,7 @@ export function usePlaybackSession({
         if (disposed) return;
         tokenRef.current = result.playbackToken;
         setPlaybackUrl(result.playbackUrl);
-        setPlaybackSessionId(result.playbackSessionId);
+        setIdentity({ key: requestKey, contentId: result.contentId, contentType: result.contentType, playbackSessionId: result.playbackSessionId });
         setResumePositionSeconds(result.resumePositionSeconds ?? 0);
         setTokenVersion((version) => version + 1);
         scheduleRefresh();
@@ -171,5 +184,16 @@ export function usePlaybackSession({
     };
   }, [movieSlug, episodeNumber, isAuthenticated, retryKey]);
 
-  return { playbackUrl, playbackSessionId, resumePositionSeconds, tokenRef, tokenVersion, isLoading, error, retry: () => setRetryKey((key) => key + 1) };
+  return {
+    playbackUrl,
+    playbackSessionId: identity?.key === requestKey ? identity.playbackSessionId : null,
+    contentId: identity?.key === requestKey ? identity.contentId : null,
+    contentType: identity?.key === requestKey ? identity.contentType : null,
+    resumePositionSeconds,
+    tokenRef,
+    tokenVersion,
+    isLoading,
+    error,
+    retry: () => setRetryKey((key) => key + 1),
+  };
 }

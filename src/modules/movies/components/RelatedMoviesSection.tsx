@@ -1,3 +1,4 @@
+import { routeTo } from "../../../config/routes.config";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Clapperboard, Crown } from "lucide-react";
@@ -16,7 +17,7 @@ export function RelatedMoviesSection({ movie }: { movie: Movie }) {
     setLoading(true);
     setError(false);
     movieService
-      .getNewestRelatedMovies(movie.genreIds, movie.id, 8, controller.signal)
+      .getRelatedMovies(movie.slug, 8, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) setItems(result);
       })
@@ -27,7 +28,7 @@ export function RelatedMoviesSection({ movie }: { movie: Movie }) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [movie.id, movie.genreIds, retry]);
+  }, [movie.slug, retry]);
 
   return (
     <section
@@ -66,17 +67,19 @@ export function RelatedMoviesSection({ movie }: { movie: Movie }) {
           {items.map((item) => (
             <Link
               key={item.id}
-              to={`/movies/${item.slug}`}
-              className="group w-[min(82vw,320px)] shrink-0 snap-start overflow-hidden rounded-2xl shadow-[0_0_0_1px_rgba(255,255,255,0.9),0_0_16px_rgba(255,255,255,0.7),0_8px_24px_rgba(15,23,42,0.12)] transition-shadow duration-300 hover:shadow-[0_0_0_1px_rgba(255,255,255,1),0_0_25px_rgba(255,255,255,0.95),0_12px_28px_rgba(15,23,42,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_0_18px_rgba(255,255,255,0.2)] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_0_28px_rgba(255,255,255,0.5)]"
+              to={routeTo.movie(item.slug)}
+              className="group block w-[min(72vw,260px)] shrink-0 snap-start cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 sm:w-[280px]"
             >
-              <span className="relative block aspect-video overflow-hidden rounded-2xl bg-slate-200 dark:bg-slate-900">
+              <span className="relative block aspect-video overflow-hidden rounded-2xl bg-slate-200 shadow-[0_0_0_1px_rgba(255,255,255,0.75),0_0_16px_rgba(255,255,255,0.45)] transition-shadow duration-300 group-hover:shadow-[0_0_0_1px_rgba(255,255,255,1),0_0_24px_rgba(255,255,255,0.7)] dark:bg-slate-900 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_0_16px_rgba(255,255,255,0.2)] dark:group-hover:shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_0_24px_rgba(255,255,255,0.4)]">
                 {item.backdropUrl || item.posterUrl ? (
                   <img
                     src={item.backdropUrl || item.posterUrl}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    onError={(event) => { event.currentTarget.style.display = "none"; }}
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
                   />
                 ) : (
                   <span className="absolute inset-0 grid place-items-center text-slate-400">
@@ -85,12 +88,12 @@ export function RelatedMoviesSection({ movie }: { movie: Movie }) {
                 )}
                 <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15" />
                 {item.isVip && (
-                  <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-1 text-[11px] font-black text-slate-950">
-                    <Crown size={12} aria-hidden="true" /> ĐỘC QUYỀN
+                  <span className="absolute right-2 top-2 inline-flex items-center rounded-full bg-amber-400 px-2 py-1 text-slate-950">
+                    <Crown size={16} aria-hidden="true" />
                   </span>
                 )}
               </span>
-              <span className="block truncate px-1 pt-2.5 text-sm font-bold text-slate-900 group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
+              <span className="block truncate px-1 pt-2.5 text-sm font-bold text-slate-900 dark:text-white">
                 {item.title}
               </span>
             </Link>

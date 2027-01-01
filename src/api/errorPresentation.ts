@@ -1,4 +1,4 @@
-import { API_ERROR_FIELD_BY_CODE, DEFAULT_API_ERROR_MESSAGE, getApiErrorMessage } from './errorMessages';
+import { API_ERROR_FIELD_BY_CODE, DEFAULT_API_ERROR_MESSAGE, getApiErrorMessage, translateApiFieldMessage } from './errorMessages';
 import { ApiError } from './fetchClient';
 
 export interface ErrorPresentation {
@@ -22,7 +22,8 @@ export function getErrorPresentation(error: unknown, fallback = DEFAULT_API_ERRO
     };
   }
 
-  const fields = { ...error.fieldErrors };
+  const fields = Object.fromEntries(Object.entries(error.fieldErrors)
+    .map(([field, value]) => [field, translateApiFieldMessage(value)]));
   const mappedField = error.code ? API_ERROR_FIELD_BY_CODE[error.code] : undefined;
   if (mappedField && !fields[mappedField]) fields[mappedField] = error.message;
 
@@ -32,4 +33,10 @@ export function getErrorPresentation(error: unknown, fallback = DEFAULT_API_ERRO
     : error.message || fallback;
 
   return { fields, message };
+}
+
+/** Thông điệp gọn cho UI một dòng; không đọc raw backend message. */
+export function getFriendlyErrorMessage(error: unknown, fallback = DEFAULT_API_ERROR_MESSAGE): string {
+  const presentation = getErrorPresentation(error, fallback);
+  return presentation.message ?? Object.values(presentation.fields)[0] ?? fallback;
 }
