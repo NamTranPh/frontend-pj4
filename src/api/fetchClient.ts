@@ -150,7 +150,8 @@ class FetchClient {
     try {
       const response = await fetch(url, config);
 
-      if (response.status === 401 && !path.startsWith('/auth/')) {
+      const errorPayload = response.ok ? null : await readErrorPayload(response);
+      if (response.status === 401 && !path.startsWith('/auth/') && errorPayload?.code !== 'playback_token_invalid') {
         // Tự động thử refresh token
         const refreshed = await this.refreshToken();
         if (refreshed) {
@@ -167,7 +168,7 @@ class FetchClient {
       }
 
       if (!response.ok) {
-        throw toApiError(response, await readErrorPayload(response));
+        throw toApiError(response, errorPayload ?? {});
       }
 
       return this.readData<T>(response);

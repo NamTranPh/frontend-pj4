@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Mail, Lock, Eye, EyeOff, LogIn } from "lucide-react";
 import { Button } from "../../../components/ui/Button";
-import { authService, getFriendlyErrorMessage } from "../services/authService";
+import { authService } from "../services/authService";
+import { getFriendlyErrorMessage } from "../../../api/errorPresentation";
 import { env } from "../../../config/env";
 
 interface LoginFormProps {

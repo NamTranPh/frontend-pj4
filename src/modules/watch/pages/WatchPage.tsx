@@ -34,6 +34,7 @@ import {
   PlaybackFatalKind,
 } from "../hooks/usePlaybackSession";
 import { historyService } from "../../history/services/historyService";
+import { getErrorPresentation } from "../../../api/errorPresentation";
 import type { PublicEpisodeDto } from "../../movies/types/movie.types";
 import { favoriteService } from "../../favorites/services/favoriteService";
 import {
@@ -82,6 +83,9 @@ export const WatchPage: React.FC = () => {
   const [isTrailerPlaying, setIsTrailerPlaying] = useState(false);
   const playerContainerRef = React.useRef<HTMLDivElement>(null);
   const lastProgressSentAt = React.useRef(0);
+  const progressIdentityRef = React.useRef<string | null>(null);
+  const progressFailureRef = React.useRef<string | null>(null);
+  const playbackErrorCheckRef = React.useRef<string | null>(null);
   const { openLogin } = useAuthModal();
   const navigate = useNavigate();
 
@@ -105,6 +109,13 @@ export const WatchPage: React.FC = () => {
     }
   };
 
+  const recheckPlaybackAfterPlayerError = () => {
+    const attemptKey = `${movie?.slug ?? ""}:${movie?.movieType === "SERIES" ? currentEpisode : "movie"}`;
+    if (playbackErrorCheckRef.current === attemptKey) return;
+    playbackErrorCheckRef.current = attemptKey;
+    session.retry();
+  };
+
   // Phiên phát: gọi /play lấy luồng + token, tự gia hạn token mỗi 180s.
   const session = usePlaybackSession({
     movieSlug: movie?.slug,
@@ -124,28 +135,36 @@ export const WatchPage: React.FC = () => {
 
   // Nạp dữ liệu phim từ slug
   useEffect(() => {
+    const controller = new AbortController();
     const fetchMovie = async () => {
-      if (!slug) return;
+      if (!slug) {
+        setLoadingMovie(false);
+        return;
+      }
       setLoadingMovie(true);
       setMovieError(false);
       try {
-        const data = await movieService.getMovieBySlug(slug);
+        const data = await movieService.getMovieBySlug(slug, controller.signal);
+        if (controller.signal.aborted) return;
         setMovie(data);
         if (data?.movieType === "SERIES") {
-          const result = await movieService.getEpisodes(slug);
+          const result = await movieService.getEpisodes(slug, controller.signal);
+          if (controller.signal.aborted) return;
           setEpisodes(result.filter((episode) => episode.status === "READY"));
           if (result[0]?.episodeNumber)
             setCurrentEpisode(result[0].episodeNumber);
         }
       } catch {
+        if (controller.signal.aborted) return;
         setMovie(null);
         setEpisodes([]);
         setMovieError(true);
       } finally {
-        setLoadingMovie(false);
+        if (!controller.signal.aborted) setLoadingMovie(false);
       }
     };
-    fetchMovie();
+    void fetchMovie();
+    return () => controller.abort();
   }, [slug]);
 
   useEffect(() => {
@@ -347,24 +366,36 @@ export const WatchPage: React.FC = () => {
             initialPositionSeconds={session.resumePositionSeconds}
             error={session.error}
             onRetry={session.retry}
+            onPlaybackError={recheckPlaybackAfterPlayerError}
             onProgress={(positionSeconds, durationSeconds, force = false) => {
-              if (!isAuthenticated || !session.playbackSessionId || !movie.id)
+              if (!isAuthenticated || !session.playbackSessionId || !session.contentId || !session.contentType || !movie.id)
                 return;
+              if (isSeries !== (session.contentType === "EPISODE")) return;
+              const activeEpisodeId = episodes.find((episode) => episode.episodeNumber === currentEpisode)?.id;
+              if (isSeries && activeEpisodeId && activeEpisodeId !== session.contentId) return;
+              const identityKey = `${movie.id}:${currentEpisode}:${session.playbackSessionId}`;
+              if (progressIdentityRef.current !== identityKey) {
+                progressIdentityRef.current = identityKey;
+                progressFailureRef.current = null;
+                lastProgressSentAt.current = 0;
+              }
+              if (progressFailureRef.current === identityKey) return;
               if (!force && Date.now() - lastProgressSentAt.current < 15_000)
                 return;
               lastProgressSentAt.current = Date.now();
               void historyService
                 .saveProgress({
                   movieId: String(movie.id),
-                  episodeId:
-                    episodes.find(
-                      (episode) => episode.episodeNumber === currentEpisode,
-                    )?.id ?? null,
+                  episodeId: session.contentType === "EPISODE" ? session.contentId : null,
                   positionSeconds,
                   durationSeconds,
                   playbackSessionId: session.playbackSessionId,
                 })
-                .catch(() => undefined);
+                .catch((cause) => {
+                  if (progressIdentityRef.current !== identityKey || progressFailureRef.current === identityKey) return;
+                  progressFailureRef.current = identityKey;
+                  alertToast.error(getErrorPresentation(cause, "Không thể lưu tiến độ xem.").message ?? "Không thể lưu tiến độ xem.");
+                });
             }}
             onEnded={() => {
               if (isSeries && currentEpisode < totalEpisodes) {
@@ -405,7 +436,14 @@ export const WatchPage: React.FC = () => {
                   <Badge variant="type">
                     {isSeries ? "Phim bộ" : "Phim lẻ"}
                   </Badge>
-                  {movie.isVip && <span aria-label="Phim dành cho thành viên" className="inline-flex items-center rounded-full bg-amber-400 px-2 py-1 text-slate-950"><Crown size={16} aria-hidden="true" /></span>}
+                  {movie.isVip && (
+                    <span
+                      aria-label="Phim dành cho thành viên"
+                      className="inline-flex items-center rounded-full bg-amber-400 px-2 py-1 text-slate-950"
+                    >
+                      <Crown size={16} aria-hidden="true" />
+                    </span>
+                  )}
                 </div>
                 <h1
                   id="watch-movie-title"

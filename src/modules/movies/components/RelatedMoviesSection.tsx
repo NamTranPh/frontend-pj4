@@ -17,7 +17,7 @@ export function RelatedMoviesSection({ movie }: { movie: Movie }) {
     setLoading(true);
     setError(false);
     movieService
-      .getNewestRelatedMovies(movie.genreIds, movie.id, 8, controller.signal)
+      .getRelatedMovies(movie.slug, 8, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) setItems(result);
       })
@@ -28,7 +28,7 @@ export function RelatedMoviesSection({ movie }: { movie: Movie }) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [movie.id, movie.genreIds, retry]);
+  }, [movie.slug, retry]);
 
   return (
     <section

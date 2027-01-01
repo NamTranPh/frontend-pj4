@@ -29,14 +29,14 @@ Backend dùng flat `ApiResponseDto`:
 
 `fetchClient` chuẩn hóa lỗi thành `ApiError` với:
 
-| Trường            | Mục đích                                                  |
-| ----------------- | --------------------------------------------------------- |
-| `status`          | HTTP status; `0` khi lỗi mạng không có response            |
-| `code`            | Business code; `http_<status>` nếu server thiếu code       |
-| `originalMessage` | Message gốc backend, chỉ dùng chẩn đoán/log nội bộ        |
-| `message`         | Message tiếng Việt an toàn cho UI                         |
-| `fieldErrors`     | Map field → message đã chuẩn hóa                          |
-| `data`            | Metadata tùy chọn; không render trực tiếp                 |
+| Trường            | Mục đích                                             |
+| ----------------- | ---------------------------------------------------- |
+| `status`          | HTTP status; `0` khi lỗi mạng không có response      |
+| `code`            | Business code; `http_<status>` nếu server thiếu code |
+| `originalMessage` | Message gốc backend, chỉ dùng chẩn đoán/log nội bộ   |
+| `message`         | Message tiếng Việt an toàn cho UI                    |
+| `fieldErrors`     | Map field → message đã chuẩn hóa                     |
+| `data`            | Metadata tùy chọn; không render trực tiếp            |
 
 Không làm mất status/code/fieldErrors bằng cách wrap thành `new Error()` ở service.
 
@@ -100,21 +100,21 @@ Danh mục dưới đây lấy từ `backend-pj4/src/main/java/com/example/backe
 
 ### Membership, payment, streaming và generic
 
-`membership_plan_not_found`, `membership_plan_name_already_exists`, `membership_required`, `membership_expired`, `payment_not_found`, `payment_creation_failed`, `payment_gateway_not_configured`, `playback_token_secret_missing`, `payment_verification_failed`, `payment_link_expired`, `refund_not_found`, `refund_cannot_be_processed`, `refund_cannot_be_cancelled`, `payment_order_not_refundable`, `playback_token_invalid`, `validation_failed`, `resource_not_found`, `access_denied`, `bad_request`, `too_many_requests`, `internal_server_error`.
+`membership_plan_not_found`, `membership_plan_name_already_exists`, `membership_required`, `membership_expired`, `payment_not_found`, `payment_creation_failed`, `payment_gateway_not_configured`, `playback_token_secret_missing`, `payment_verification_failed`, `payment_link_expired`, `refund_not_found`, `refund_cannot_be_processed`, `payment_order_not_refundable`, `refund_window_expired`, `refund_already_requested`, `playback_token_invalid`, `validation_failed`, `resource_not_found`, `access_denied`, `bad_request`, `too_many_requests`, `internal_server_error`.
 
 ### Mapping UX mặc định
 
-| Code | Hướng xử lý giao diện |
-|---|---|
-| `email_already_exists`, `username_required`, `password_required`, `old_password_required`, `new_password_required`, `password_too_short`, `otp_invalid`, `otp_expired`, `rating_score_invalid` | Gắn vào field tương ứng nếu form có field đó |
-| `bad_credentials`, `password_incorrect`, `unauthorized`, token invalid/revoked | Auth state; mở login sau khi refresh flow tập trung thất bại |
-| `email_not_verified`, `account_not_active`, `account_banned`, `account_temporarily_locked`, `admin_role_required`, `access_denied` | Thông báo trạng thái/quyền; không retry mù |
-| `membership_required`, `membership_expired` | Giải thích quyền xem và CTA VIP nếu phù hợp |
-| `*_not_found`, `resource_not_found` | Not-found/empty state theo resource |
-| `*_already_exists`, `*_already_liked`, `report_invalid_transition`, payment state conflicts | Conflict message, cập nhật dữ liệu trước khi thử lại |
-| `payment_gateway_not_configured`, `playback_token_secret_missing`, `internal_server_error`, `payment_creation_failed`, `payment_verification_failed` | Lỗi tạm thời/server; không lộ chi tiết cấu hình |
-| `too_many_requests`, `account_temporarily_locked`, `otp_max_attempts_exceeded`, `otp_resend_too_soon` | Báo thời gian/chờ thao tác tiếp; không auto retry |
-| `network_error` | Lỗi kết nối do FE tạo; giữ input và cho retry có kiểm soát |
+| Code                                                                                                                                                                                           | Hướng xử lý giao diện                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `email_already_exists`, `username_required`, `password_required`, `old_password_required`, `new_password_required`, `password_too_short`, `otp_invalid`, `otp_expired`, `rating_score_invalid` | Gắn vào field tương ứng nếu form có field đó                 |
+| `bad_credentials`, `password_incorrect`, `unauthorized`, token invalid/revoked                                                                                                                 | Auth state; mở login sau khi refresh flow tập trung thất bại |
+| `email_not_verified`, `account_not_active`, `account_banned`, `account_temporarily_locked`, `admin_role_required`, `access_denied`                                                             | Thông báo trạng thái/quyền; không retry mù                   |
+| `membership_required`, `membership_expired`                                                                                                                                                    | Giải thích quyền xem và CTA VIP nếu phù hợp                  |
+| `*_not_found`, `resource_not_found`                                                                                                                                                            | Not-found/empty state theo resource                          |
+| `*_already_exists`, `*_already_liked`, `report_invalid_transition`, payment state conflicts                                                                                                    | Conflict message, cập nhật dữ liệu trước khi thử lại         |
+| `payment_gateway_not_configured`, `playback_token_secret_missing`, `internal_server_error`, `payment_creation_failed`, `payment_verification_failed`                                           | Lỗi tạm thời/server; không lộ chi tiết cấu hình              |
+| `too_many_requests`, `account_temporarily_locked`, `otp_max_attempts_exceeded`, `otp_resend_too_soon`                                                                                          | Báo thời gian/chờ thao tác tiếp; không auto retry            |
+| `network_error`                                                                                                                                                                                | Lỗi kết nối do FE tạo; giữ input và cho retry có kiểm soát   |
 
 `src/api/errorMessages.ts` là nơi triển khai mapping tiếng Việt. Trước khi thêm/sửa mapping, đối chiếu ErrorCode enum và response thực tế. Code chưa biết vẫn phải giữ trong `ApiError.code`, hiển thị câu dự phòng tiếng Việt, tuyệt đối không render raw code. Khi backend thêm enum, cập nhật đồng thời catalog và runtime mapping.
 

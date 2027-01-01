@@ -37,6 +37,8 @@ export interface VideoPlayerProps {
   initialPositionSeconds?: number;
   error?: string | null;
   onRetry?: () => void;
+  /** Called once when playback fails so the page can re-check entitlement before showing a media error. */
+  onPlaybackError?: () => void;
   className?: string;
 }
 
@@ -53,6 +55,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   initialPositionSeconds = 0,
   error,
   onRetry,
+  onPlaybackError,
   className = '',
 }) => {
   const playerRef = useRef<MediaPlayerInstance | null>(null);
@@ -170,7 +173,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         onProviderChange={handleProviderChange}
         onLoadedMetadata={handleLoadedMetadata}
         onCanPlay={() => { setReady(true); setPlayerFailed(false); }}
-        onError={() => setPlayerFailed(true)}
+        onError={() => { onPlaybackError?.(); setPlayerFailed(true); }}
         onEnded={() => { handleTimeUpdate(true); onEnded?.(); }}
         onPause={() => handleTimeUpdate(true)}
         onTimeUpdate={() => handleTimeUpdate()}
@@ -194,8 +197,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       </MediaPlayer>
       {playerFailed && (
         <div role="alert" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#070913]/95 p-6 text-center text-slate-100">
-          <p className="font-semibold">Không thể phát video từ máy chủ.</p>
-          <p className="max-w-md text-sm text-slate-400">Vui lòng kiểm tra kết nối hoặc thử tải lại luồng phát.</p>
+          <p className="font-semibold">Không thể tiếp tục phát video.</p>
+          <p className="max-w-md text-sm text-slate-400">Luồng phát bị gián đoạn hoặc quyền xem đã thay đổi. Hãy kiểm tra kết nối hoặc tải lại video.</p>
           <Button type="button" variant="primary" onClick={() => { setPlayerFailed(false); setReady(false); setReloadKey((key) => key + 1); onRetry?.(); }}>Tải lại video</Button>
         </div>
       )}

@@ -4,7 +4,7 @@ import { Button } from "../../../components/ui/Button";
 import { showToast } from "../../../utils/alert";
 import { formatVnd } from "../../../utils/format";
 import { useAuthModal } from "../../auth/context/AuthModalContext";
-import { getFriendlyErrorMessage } from "../../auth/services/authService";
+import { getFriendlyErrorMessage } from "../../../api/errorPresentation";
 import { notifyProfileChanged } from "../../../utils/profileEvents";
 import { CyberMascotCompanion } from "../components/CyberMascotCompanion";
 import { membershipService } from "../services/membershipService";

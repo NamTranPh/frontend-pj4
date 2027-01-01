@@ -67,6 +67,7 @@ const MyReportsPage = lazy(() =>
     default: module.MyReportsPage,
   })),
 );
+const MyCommentsPage = lazy(() => import("../modules/comments/pages/MyCommentsPage"));
 import { useAuthModal } from "../modules/auth/context/AuthModalContext";
 
 const AuthRedirectHandler: React.FC = () => {
@@ -105,6 +106,7 @@ export const AppRoutes: React.FC = () => {
           <Route path={ROUTES.ACCOUNT} element={<AccountPage />} />
           <Route path={ROUTES.NOTIFICATIONS} element={<NotificationsPage />} />
           <Route path={ROUTES.REPORTS} element={<MyReportsPage />} />
+          <Route path={ROUTES.MY_COMMENTS} element={<MyCommentsPage />} />
           <Route path={ROUTES.AUTH_LOGIN} element={<AuthRedirectHandler />} />
           <Route path={ROUTES.RULES} element={<RulesPage />} />
           <Route path={ROUTES.POLICY} element={<PolicyPage />} />

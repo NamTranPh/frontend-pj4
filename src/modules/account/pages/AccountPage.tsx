@@ -4,13 +4,15 @@ import {
   Crown,
   Heart,
   History,
+  Flag,
+  MessageSquare,
   LogOut,
   Shield,
   User,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { ROUTES } from '../../../config/routes.config';
-import { env } from '../../../config/env';
+import { ROUTES } from "../../../config/routes.config";
+import { env } from "../../../config/env";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { fetchClient } from "../../../api/fetchClient";
 import { Avatar } from "../../../components/ui/Avatar";
@@ -20,10 +22,8 @@ import { showConfirmDialog, showToast } from "../../../utils/alert";
 import { subscribeAuthChanged } from "../../../utils/authEvents";
 import { notifyProfileChanged } from "../../../utils/profileEvents";
 import { useAuthModal } from "../../auth/context/AuthModalContext";
-import {
-  authService,
-  getFriendlyErrorMessage,
-} from "../../auth/services/authService";
+import { authService } from "../../auth/services/authService";
+import { getFriendlyErrorMessage } from "../../../api/errorPresentation";
 import { membershipService } from "../../membership/services/membershipService";
 import { MyMembershipResult } from "../../membership/types/membership.types";
 import { AvatarEditModal } from "../components/AvatarEditModal";
@@ -177,10 +177,6 @@ export const AccountPage: React.FC = () => {
       setProfile(updated);
       notifyProfileChanged();
       showToast.success("Đã cập nhật ảnh đại diện!");
-    } catch (error) {
-      throw new Error(
-        getFriendlyErrorMessage(error, "Upload ảnh đại diện thất bại."),
-      );
     } finally {
       setUploadingAvatar(false);
     }
@@ -305,7 +301,7 @@ export const AccountPage: React.FC = () => {
         <Link
           to={ROUTES.ROOT}
           aria-label={`Quay lại ${env.appName}`}
-          className="inline-flex gap-5"
+          className="inline-flex items-center justify-center gap-2 hover:text-[#00F0FF] "
         >
           <ArrowLeft size={22} aria-hidden="true" />
           <span>Quay lại {env.appName}</span>
@@ -362,14 +358,14 @@ export const AccountPage: React.FC = () => {
                   )}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 w-full pt-4 border-t border-slate-100 dark:border-white/5">
+              <div className="flex flex-col gap-3 w-full">
                 <Link
                   to={ROUTES.FAVORITES}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 hover:bg-rose-500/10 border border-slate-200 dark:border-white/10 transition-colors text-center cursor-pointer group"
                 >
-                  <span className="text-base font-black text-slate-900 dark:text-slate-100 group-hover:text-rose-500 flex items-center justify-center gap-1">
-                    <Heart size={14} className="text-rose-500 fill-rose-500" />
-                    Danh sách xem sau
+                  <span className="text-xs font-black text-slate-900 dark:text-slate-100 group-hover:text-rose-500 flex items-center justify-center gap-1">
+                    <Heart size={15} className="text-rose-500 fill-rose-500" />
+                    Danh sách phim yêu thích
                   </span>
                 </Link>
 
@@ -377,9 +373,29 @@ export const AccountPage: React.FC = () => {
                   to={ROUTES.HISTORY}
                   className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 hover:bg-cyan-500/10 border border-slate-200 dark:border-white/10 transition-colors text-center cursor-pointer group"
                 >
-                  <span className="text-base font-black text-slate-900 dark:text-slate-100 group-hover:text-[#00F0FF] flex items-center justify-center gap-1">
-                    <History size={14} className="text-[#00F0FF]" />
-                    Lịch Sử Phát
+                  <span className="text-xs font-black text-slate-900 dark:text-slate-100 group-hover:text-[#00F0FF] flex items-center justify-center gap-1">
+                    <History size={15} className="text-[#00F0FF]" />
+                    Lịch Sử Xem Của Tôi
+                  </span>
+                </Link>
+
+                <Link
+                  to={ROUTES.REPORTS}
+                  className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 hover:bg-amber-500/10 border border-slate-200 dark:border-white/10 transition-colors text-center cursor-pointer group"
+                >
+                  <span className="text-xs font-black text-slate-900 dark:text-slate-100 group-hover:text-amber-500 flex items-center justify-center gap-1">
+                    <Flag size={15} className="text-amber-500" />
+                    Báo Lỗi Đã Gửi
+                  </span>
+                </Link>
+
+                <Link
+                  to={ROUTES.MY_COMMENTS}
+                  className="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 hover:bg-cyan-500/10 border border-slate-200 dark:border-white/10 transition-colors text-center cursor-pointer group"
+                >
+                  <span className="text-xs font-black text-slate-900 dark:text-slate-100 group-hover:text-cyan-500 flex items-center justify-center gap-1">
+                    <MessageSquare size={15} className="text-cyan-500" />
+                    Bình Luận Của Tôi
                   </span>
                 </Link>
               </div>

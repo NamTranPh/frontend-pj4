@@ -23,7 +23,7 @@ export function TrendingMoviesSidebar({ type }: { type: Movie['movieType'] }) {
     setLoading(true);
     setFailed(false);
     void movieService
-      .getFeaturedMovies({ hero: 1, trending: 10, topRated: 1, type })
+      .getFeaturedMovies({ hero: 1, trending: 10, topRated: 1, type, signal: controller.signal })
       .then((featured) => {
         if (!controller.signal.aborted)
           setMovies(featured.trending.slice(0, 10));

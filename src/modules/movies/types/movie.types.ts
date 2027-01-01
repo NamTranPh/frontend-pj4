@@ -36,8 +36,7 @@ export interface EpisodeDto {
   duration?: number;
   thumbnailUrl?: string;
 }
-export interface PublicEpisodeDto extends Omit<EpisodeDto, "id"> {
-  id?: string;
+export interface PublicEpisodeDto extends EpisodeDto {
   status?: string;
   airDate?: string;
 }

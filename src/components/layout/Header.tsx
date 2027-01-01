@@ -1,5 +1,6 @@
-import { ROUTES, routeTo } from '../../config/routes.config';
+import { ROUTES, routeTo } from "../../config/routes.config";
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   Search,
@@ -11,11 +12,14 @@ import {
   ChevronDown,
   Heart,
   Bell,
+  Check,
+  Ellipsis,
+  RefreshCw,
+  Trash2,
   History,
   LogOut,
   Flame,
   Tv,
-  Flag,
 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
@@ -50,6 +54,15 @@ export const Header: React.FC = () => {
   const [notificationsError, setNotificationsError] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [notificationFilter, setNotificationFilter] = useState<
+    "all" | "unread"
+  >("all");
+  const [notificationMenuOpen, setNotificationMenuOpen] = useState(false);
+  const [notificationItemMenuId, setNotificationItemMenuId] = useState<
+    string | null
+  >(null);
+  const [notificationItemMenuPosition, setNotificationItemMenuPosition] =
+    useState({ top: 0, left: 0 });
   const [genres, setGenres] = useState<GenreDto[]>([]);
   const [genresLoading, setGenresLoading] = useState(true);
   const [genresError, setGenresError] = useState(false);
@@ -77,12 +90,12 @@ export const Header: React.FC = () => {
     },
     {
       label: "Phim Lẻ",
-      to: routeTo.movies({ type: 'SINGLE' }),
+      to: routeTo.movies({ type: "SINGLE" }),
       isActive: currentMovieType === "SINGLE",
     },
     {
       label: "Phim Bộ",
-      to: routeTo.movies({ type: 'SERIES' }),
+      to: routeTo.movies({ type: "SERIES" }),
       isActive: currentMovieType === "SERIES",
     },
   ];
@@ -108,10 +121,10 @@ export const Header: React.FC = () => {
     loadGenres();
   }, []);
 
-  const loadNotifications = () => {
+  const loadNotifications = (filter = notificationFilter) => {
     if (!localStorage.getItem("accessToken")) return;
     void Promise.all([
-      notificationService.list(),
+      notificationService.list(1, 10, filter === "unread" ? false : undefined),
       notificationService.unreadCount(),
     ])
       .then(([page, count]) => {
@@ -120,6 +133,55 @@ export const Header: React.FC = () => {
         setNotificationsError(false);
       })
       .catch(() => setNotificationsError(true));
+  };
+
+  const openNotificationPage = async (item: NotificationDto) => {
+    if (!item.isRead) {
+      try {
+        await notificationService.markRead(item.id);
+        window.dispatchEvent(new Event("notifications-changed"));
+      } catch {
+        setNotificationsError(true);
+      }
+    }
+    setIsNotificationsOpen(false);
+    navigate(item.type === 'SYSTEM' && item.referenceType === 'COMMENT' && item.referenceId
+      ? `${ROUTES.MY_COMMENTS}?commentId=${encodeURIComponent(item.referenceId)}`
+      : ROUTES.NOTIFICATIONS);
+  };
+
+  const markAllNotificationsRead = async () => {
+    setNotificationMenuOpen(false);
+    try {
+      await notificationService.markAllRead();
+      window.dispatchEvent(new Event("notifications-changed"));
+      loadNotifications();
+    } catch {
+      setNotificationsError(true);
+    }
+  };
+
+  const toggleNotificationReadState = async (item: NotificationDto) => {
+    setNotificationItemMenuId(null);
+    try {
+      if (item.isRead) await notificationService.markUnread(item.id);
+      else await notificationService.markRead(item.id);
+      window.dispatchEvent(new Event("notifications-changed"));
+      loadNotifications();
+    } catch {
+      setNotificationsError(true);
+    }
+  };
+
+  const deleteNotification = async (item: NotificationDto) => {
+    setNotificationItemMenuId(null);
+    try {
+      await notificationService.delete(item.id);
+      window.dispatchEvent(new Event("notifications-changed"));
+      loadNotifications();
+    } catch {
+      setNotificationsError(true);
+    }
   };
 
   useEffect(() => {
@@ -195,8 +257,13 @@ export const Header: React.FC = () => {
     if (!isNotificationsOpen) return;
     loadNotifications();
     const close = (event: MouseEvent) => {
-      if (!notificationsRef.current?.contains(event.target as Node))
+      if ((event.target as Element).closest?.("[data-notification-menu]"))
+        return;
+      if (!notificationsRef.current?.contains(event.target as Node)) {
+        setNotificationMenuOpen(false);
+        setNotificationItemMenuId(null);
         setIsNotificationsOpen(false);
+      }
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsNotificationsOpen(false);
@@ -220,7 +287,7 @@ export const Header: React.FC = () => {
       if (isNotificationsOpen) loadNotifications();
     }, 30000);
     return () => window.clearInterval(timer);
-  }, [isAuthenticated, isNotificationsOpen]);
+  }, [isAuthenticated, isNotificationsOpen, notificationFilter]);
 
   // 2. Đóng dropdowns khi click ra ngoài
   useEffect(() => {
@@ -445,7 +512,9 @@ export const Header: React.FC = () => {
             </button>
 
             {/* Nút Chuyển Đổi Theme Sáng / Tối */}
-            <div className="hidden sm:block"><ThemeToggle /></div>
+            <div className="hidden sm:block">
+              <ThemeToggle />
+            </div>
 
             {isAuthenticated && (
               <div ref={notificationsRef} className="relative">
@@ -453,7 +522,10 @@ export const Header: React.FC = () => {
                   type="button"
                   aria-label={`Thông báo, ${unreadCount} chưa đọc`}
                   aria-expanded={isNotificationsOpen}
-                  onClick={() => setIsNotificationsOpen((value) => !value)}
+                  onClick={() => {
+                    setIsNotificationsOpen((value) => !value);
+                    setNotificationMenuOpen(false);
+                  }}
                   className="relative grid min-h-11 min-w-11 place-items-center rounded-xl text-slate-700 focus-visible:outline-2 focus-visible:outline-sky-500 dark:text-slate-200"
                 >
                   <Bell size={20} />
@@ -469,13 +541,74 @@ export const Header: React.FC = () => {
                       <h2 className="font-bold text-slate-900 dark:text-white">
                         Thông báo
                       </h2>
-                      <Link
-                        to={ROUTES.NOTIFICATIONS}
-                        onClick={() => setIsNotificationsOpen(false)}
-                        className="text-sm text-sky-700 underline dark:text-cyan-300"
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          title="Làm mới thông báo"
+                          aria-label="Làm mới thông báo"
+                          onClick={() => loadNotifications()}
+                          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                        >
+                          <RefreshCw size={16} />
+                        </button>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            title="Tùy chọn thông báo"
+                            aria-label="Tùy chọn thông báo"
+                            aria-expanded={notificationMenuOpen}
+                            onClick={() =>
+                              setNotificationMenuOpen((value) => !value)
+                            }
+                            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                          >
+                            <Ellipsis size={17} />
+                          </button>
+                          {notificationMenuOpen && (
+                            <div className="absolute right-0 top-full z-20 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-xl dark:border-[#263754] dark:bg-[#131c2e]">
+                              <button
+                                type="button"
+                                onClick={() => void markAllNotificationsRead()}
+                                className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-white/10"
+                              >
+                                Đánh dấu tất cả đã đọc
+                              </button>
+                              <Link
+                                to={ROUTES.NOTIFICATIONS}
+                                onClick={() => {
+                                  setNotificationMenuOpen(false);
+                                  setIsNotificationsOpen(false);
+                                }}
+                                className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-white/10"
+                              >
+                                Xem tất cả thông báo
+                              </Link>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex gap-2 border-b border-slate-200 pb-2 text-sm dark:border-[#162038]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationFilter("all");
+                          loadNotifications("all");
+                        }}
+                        className={`rounded-lg px-3 py-1 ${notificationFilter === "all" ? "bg-sky-100 font-semibold text-sky-700 dark:bg-cyan-500/15 dark:text-cyan-300" : "text-slate-500 dark:text-slate-400"}`}
                       >
-                        Xem tất cả
-                      </Link>
+                        Tất cả
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationFilter("unread");
+                          loadNotifications("unread");
+                        }}
+                        className={`rounded-lg px-3 py-1 ${notificationFilter === "unread" ? "bg-sky-100 font-semibold text-sky-700 dark:bg-cyan-500/15 dark:text-cyan-300" : "text-slate-500 dark:text-slate-400"}`}
+                      >
+                        Chưa đọc ({unreadCount})
+                      </button>
                     </div>
                     {notificationsError ? (
                       <p
@@ -486,7 +619,7 @@ export const Header: React.FC = () => {
                         <button
                           type="button"
                           className="underline"
-                          onClick={loadNotifications}
+                          onClick={() => loadNotifications()}
                         >
                           Thử lại
                         </button>
@@ -509,25 +642,90 @@ export const Header: React.FC = () => {
                         {notifications.map((item) => (
                           <li
                             key={item.id}
-                            className="border-t border-slate-200 py-2 dark:border-[#162038]"
+                            className={`group relative border-t border-slate-200 py-2 pr-8 dark:border-[#162038] ${item.isRead ? "opacity-75" : "bg-sky-50/60 dark:bg-cyan-500/5"}`}
                           >
                             <button
                               type="button"
-                              className="w-full min-h-11 text-left"
-                              onClick={() => {
-                                if (!item.isRead)
-                                  void notificationService
-                                    .markRead(item.id)
-                                    .then(loadNotifications);
-                              }}
+                              className="w-full min-h-11 px-2 text-left"
+                              onClick={() => void openNotificationPage(item)}
                             >
-                              <span className="block text-sm font-semibold text-slate-900 dark:text-white">
-                                {item.title}
+                              <span className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                                <span className="truncate">{item.title}</span>
+                                {!item.isRead && (
+                                  <span
+                                    className="h-2 w-2 shrink-0 rounded-full bg-cyan-500"
+                                    aria-label="Chưa đọc"
+                                  />
+                                )}
                               </span>
                               <span className="block text-xs text-slate-600 dark:text-slate-300">
                                 {item.content}
                               </span>
                             </button>
+                            <button
+                              type="button"
+                              aria-label={`Tùy chọn thông báo: ${item.title}`}
+                              aria-expanded={notificationItemMenuId === item.id}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (notificationItemMenuId === item.id) {
+                                  setNotificationItemMenuId(null);
+                                  return;
+                                }
+                                const rect =
+                                  event.currentTarget.getBoundingClientRect();
+                                setNotificationItemMenuPosition({
+                                  top: Math.max(
+                                    8,
+                                    Math.min(
+                                      rect.top,
+                                      window.innerHeight - 112,
+                                    ),
+                                  ),
+                                  left: Math.max(8, rect.left - 232),
+                                });
+                                setNotificationMenuOpen(false);
+                                setNotificationItemMenuId(item.id);
+                              }}
+                              className="absolute right-1 top-2 rounded-full p-1 text-slate-500 opacity-0 transition-opacity hover:bg-slate-200 focus-visible:opacity-100 group-hover:opacity-100 dark:text-slate-300 dark:hover:bg-white/10"
+                            >
+                              <Ellipsis size={17} />
+                            </button>
+                            {notificationItemMenuId === item.id &&
+                              createPortal(
+                                <div
+                                  data-notification-menu
+                                  style={{
+                                    top: notificationItemMenuPosition.top,
+                                    left: notificationItemMenuPosition.left,
+                                  }}
+                                  className="fixed z-[100] w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.22)] dark:border-[#263754] dark:bg-[#131c2e]"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void toggleNotificationReadState(item)
+                                    }
+                                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-slate-800 hover:bg-slate-100 dark:text-white dark:hover:bg-white/10"
+                                  >
+                                    <Check size={15} />
+                                    {item.isRead
+                                      ? "Đánh dấu chưa đọc"
+                                      : "Đánh dấu đã đọc"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void deleteNotification(item)
+                                    }
+                                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                                  >
+                                    <Trash2 size={15} />
+                                    Xóa thông báo
+                                  </button>
+                                </div>,
+                                document.body,
+                              )}
                           </li>
                         ))}
                       </ul>
@@ -583,7 +781,8 @@ export const Header: React.FC = () => {
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-rose-500 transition-colors"
                     >
-                      <Heart size={14} className="text-rose-500" /> Danh sách xem sau
+                      <Heart size={14} className="text-rose-500" /> Danh sách
+                      xem sau
                     </Link>
 
                     <Link
@@ -596,16 +795,7 @@ export const Header: React.FC = () => {
                     </Link>
 
                     <Link
-                      to={ROUTES.REPORTS}
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-amber-500 transition-colors"
-                    >
-                      <Flag size={14} className="text-amber-500" /> Báo Lỗi Đã
-                      Gửi
-                    </Link>
-
-                    <Link
-                      to={routeTo.accountTab('membership')}
+                      to={routeTo.accountTab("membership")}
                       onClick={() => setIsUserMenuOpen(false)}
                       className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-amber-600 dark:text-[#FFEE00] hover:bg-amber-50 dark:hover:bg-[#FFEE00]/10 transition-colors"
                     >

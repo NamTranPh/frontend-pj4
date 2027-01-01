@@ -20,6 +20,7 @@ import {
 import { Movie } from "../../movies/types/movie.types";
 import { Button } from "../../../components/ui/Button";
 import { Badge } from "../../../components/ui/Badge";
+import { formatDurationMinutes } from "../../../utils/duration";
 
 interface HeroCinematicSectionProps {
   movies: Movie[];
@@ -58,6 +59,7 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
   const trailerVideoUrl = isNativeTrailer(activeMovie?.trailerUrl)
     ? activeMovie.trailerUrl
     : null;
+  const durationLabel = formatDurationMinutes(activeMovie?.durationMinutes);
 
   const expandDescription = () => {
     if (descriptionCloseTimerRef.current !== null) {
@@ -268,7 +270,7 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
 
             {/* Thông số */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex gap-1 text-xs bg-black/50 px-2.5 py-1 rounded-md border border-[#FFEE00]/30 backdrop-blur-xs shadow-xs">
+              <div className="flex gap-1 text-xs bg-black/50 text-slate-200 px-2.5 py-1 rounded-md border border-[#FFEE00]/30 backdrop-blur-xs shadow-xs">
                 <span className="text-[#FFEE00] font-black flex items-center gap-1">
                   <Star size={13} className="fill-[#FFEE00]" />{" "}
                   {activeMovie.rating}
@@ -295,24 +297,23 @@ export const HeroCinematicSection: React.FC<HeroCinematicSectionProps> = ({
               onFocus={expandDescription}
               onBlur={scheduleDescriptionClose}
             >
-              <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm font-semibold text-slate-300">
+              <div className="flex gap-x-1 gap-y-1 text-sm font-semibold text-slate-300">
                 <span>{activeMovie.releaseYear}</span>
-                <span aria-hidden="true" className="text-slate-500">
+                <span aria-hidden="true">
                   <Dot />
                 </span>
                 <span>{activeMovie.ageRating}</span>
-                {activeMovie.durationMinutes != null &&
-                  activeMovie.durationMinutes > 0 && (
-                    <>
-                      <span aria-hidden="true" className="text-slate-500">
-                        <Dot />
-                      </span>
-                      <span>{activeMovie.durationMinutes} phút</span>
-                    </>
-                  )}
+                {durationLabel && (
+                  <>
+                    <span aria-hidden="true">
+                      <Dot />
+                    </span>
+                    <span>{durationLabel}</span>
+                  </>
+                )}
               </div>
               {!isDescriptionExpanded && (
-                <div className="flex items-center justify-center rounded-full border border-slate-500 bg-slate-400/10 p-1">
+                <div className="rounded-full p-1 border border-slate-500 bg-slate-400/10 text-slate-200">
                   <ChevronDown size={14} />
                 </div>
               )}

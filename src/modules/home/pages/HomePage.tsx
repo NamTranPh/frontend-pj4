@@ -65,14 +65,16 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     const fetchFeatured = async () => {
       try {
-        const data = await movieService.getFeaturedMovies();
+        const data = await movieService.getFeaturedMovies({ signal: controller.signal });
         if (active) {
           setFeatured(data);
           setFeaturedError(false);
         }
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error("Failed to load featured movies for home:", err);
         if (active) {
           setFeatured({ hero: [], trending: [], topRated: [] });
@@ -85,6 +87,7 @@ export const HomePage: React.FC = () => {
     void fetchFeatured();
     return () => {
       active = false;
+      controller.abort();
     };
   }, [featuredRetry]);
 

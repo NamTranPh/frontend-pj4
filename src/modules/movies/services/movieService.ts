@@ -51,6 +51,7 @@ export const movieService = {
     trending?: number;
     topRated?: number;
     type?: string;
+    signal?: AbortSignal;
   }): Promise<FeaturedMovies> {
     const data = await fetchClient.get<FeaturedMoviesDto>(
       '/movies/featured',
@@ -59,7 +60,8 @@ export const movieService = {
         trendingLimit: limits?.trending ?? 10,
         topRatedLimit: limits?.topRated ?? 10,
         type: limits?.type,
-      }
+      },
+      { signal: limits?.signal }
     );
 
     return {
@@ -91,18 +93,21 @@ export const movieService = {
     };
   },
 
-  async getMovieBySlug(slug: string): Promise<Movie | null> {
+  async getMovieBySlug(slug: string, signal?: AbortSignal): Promise<Movie | null> {
     const response = await fetchClient.get<MovieDetailDto>(
-      `/movies/${slug}`
+      `/movies/${encodeURIComponent(slug)}`,
+      undefined,
+      { signal },
     );
     return response ? mapMovie(response) : null;
   },
 
   /** Phim tương tự / liên quan theo slug hiện tại. */
-  async getRelatedMovies(slug: string, limit = 6): Promise<Movie[]> {
+  async getRelatedMovies(slug: string, limit = 6, signal?: AbortSignal): Promise<Movie[]> {
     const response = await fetchClient.get<MovieDto[]>(
       `/movies/${slug}/related`,
-      { limit }
+      { limit },
+      { signal }
     );
     return (response ?? []).map(mapMovie);
   },
@@ -142,13 +147,13 @@ export const movieService = {
     return genres;
   },
 
-  async getEpisodes(slug: string): Promise<PublicEpisodeDto[]> {
+  async getEpisodes(slug: string, signal?: AbortSignal): Promise<PublicEpisodeDto[]> {
     const episodes: PublicEpisodeDto[] = [];
     let page = 1;
     let totalPages = 1;
     do {
       const response = await fetchClient.get<PageResult<PublicEpisodeDto>>(
-        `/movies/${encodeURIComponent(slug)}/episodes`, { page, limit: 50, sortBy: 'episodeNumber', sortDir: 'asc' }
+        `/movies/${encodeURIComponent(slug)}/episodes`, { page, limit: 50, sortBy: 'episodeNumber', sortDir: 'asc' }, { signal }
       );
       episodes.push(...(response.items ?? []));
       totalPages = response.totalPages ?? 1;

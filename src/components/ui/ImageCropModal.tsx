@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { getFriendlyErrorMessage } from '../../api/errorPresentation';
 import {
   X,
   Crop,
@@ -156,8 +157,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             await onCropComplete(croppedFile);
             onClose();
           } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Tải lên ảnh thất bại';
-            toast.error(msg);
+            toast.error(getFriendlyErrorMessage(err, 'Tải lên ảnh thất bại'));
           } finally {
             setIsProcessing(false);
           }
@@ -166,8 +166,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         quality
       );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Có lỗi khi xử lý cắt ảnh';
-      toast.error(msg);
+      toast.error(getFriendlyErrorMessage(err, 'Có lỗi khi xử lý cắt ảnh'));
       setIsProcessing(false);
     }
   };

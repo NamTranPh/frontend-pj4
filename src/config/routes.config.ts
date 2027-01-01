@@ -9,6 +9,7 @@ export const ROUTES = {
   ACCOUNT: "/account",
   NOTIFICATIONS: "/notifications",
   REPORTS: "/reports",
+  MY_COMMENTS: "/my-comments",
   AUTH_LOGIN: "/auth/login",
   RULES: "/rules",
   POLICY: "/policy",
